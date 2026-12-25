@@ -13,17 +13,30 @@ const { messages, detectLanguage } = req('../locales.js');
 const { SERENDIPITY_ENTRIES } = req('../entries.js');
 const read = file => readFileSync(file, 'utf8').replaceAll('\r\n', '\n');
 
-test('serendipity-log dataset has >= 100 unique authentic entries with complete bilingual fields', () => {
-  assert.ok(Array.isArray(SERENDIPITY_ENTRIES) && SERENDIPITY_ENTRIES.length >= 100);
+test('serendipity-log dataset has >= 1000 unique authentic entries with complete bilingual fields', () => {
+  assert.ok(Array.isArray(SERENDIPITY_ENTRIES) && SERENDIPITY_ENTRIES.length >= 1000);
   const ids = new Set();
+  const titlesZh = new Set();
   const titlesEn = new Set();
+  const storiesZh = new Set();
+  const storiesEn = new Set();
+  const queries = new Set();
+  const norm = s => String(s || '').toLowerCase().replace(/[^a-z0-9\u4e00-\u9fff]+/g, ' ').trim();
   const allowedTags = new Set(['cosmos', 'physics', 'chemistry', 'biology', 'medicine', 'computing', 'earth', 'history']);
   for (const e of SERENDIPITY_ENTRIES) {
     assert.match(e.id, /^[a-z0-9-]+$/);
     assert.ok(!ids.has(e.id), 'Duplicate id: ' + e.id);
-    assert.ok(!titlesEn.has(e.title.en.toLowerCase()), 'Duplicate EN title: ' + e.title.en);
+    assert.ok(!titlesZh.has(norm(e.title.zh)), 'Duplicate ZH title: ' + e.title.zh);
+    assert.ok(!titlesEn.has(norm(e.title.en)), 'Duplicate EN title: ' + e.title.en);
+    assert.ok(!storiesZh.has(norm(e.story.zh)), 'Duplicate ZH story: ' + e.id);
+    assert.ok(!storiesEn.has(norm(e.story.en)), 'Duplicate EN story: ' + e.id);
+    assert.ok(!queries.has(norm(e.query)), 'Duplicate query: ' + e.id);
     ids.add(e.id);
-    titlesEn.add(e.title.en.toLowerCase());
+    titlesZh.add(norm(e.title.zh));
+    titlesEn.add(norm(e.title.en));
+    storiesZh.add(norm(e.story.zh));
+    storiesEn.add(norm(e.story.en));
+    queries.add(norm(e.query));
     assert.ok(e.year?.trim(), e.id + ' year');
     assert.ok(allowedTags.has(e.tag), e.id + ' tag');
     assert.ok(e.title?.zh?.trim() && e.title?.en?.trim(), e.id + ' title');

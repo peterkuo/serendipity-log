@@ -120,8 +120,9 @@ function textKey(lang) {
   return lang === 'zh-TW' ? 'zh' : 'en';
 }
 
-function pad3(n) {
-  return String(n).padStart(3, '0');
+function padIndex(n, total) {
+  const width = Math.max(4, String(total).length);
+  return String(n).padStart(width, '0');
 }
 
 function showToast(text, onUndo) {
@@ -209,7 +210,7 @@ function closeAudioQuietly() {
 function updateFeedbackLink() {
   const feedback = document.getElementById('feedback');
   if (!feedback) return;
-  const rel = typeof RELEASE === 'string' ? RELEASE : 'v001';
+  const rel = typeof RELEASE === 'string' ? RELEASE : 'v002';
   feedback.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?app=serendipity-log&v=' +
     encodeURIComponent(rel) + '&lang=' + encodeURIComponent(currentLang));
 }
@@ -222,10 +223,10 @@ function renderCard(entry, animate) {
     const t = messages[currentLang];
     const lk = textKey(currentLang);
     const altKey = lk === 'zh' ? 'en' : 'zh';
-    const deckPos = state.deck.indexOf(entry.id);
+    const deckPos = state.deck[state.cursor] === entry.id ? state.cursor : state.deck.indexOf(entry.id);
     const idxNum = deckPos >= 0 ? deckPos + 1 : 1;
 
-    document.getElementById('cardIndex').textContent = 'FILE ' + pad3(idxNum) + ' / ' + pad3(ENTRIES.length);
+    document.getElementById('cardIndex').textContent = padIndex(idxNum, ENTRIES.length) + ' / ' + padIndex(ENTRIES.length, ENTRIES.length);
     document.getElementById('cardYear').textContent = entry.year;
     document.getElementById('entryYearLabel').textContent = entry.year;
     document.getElementById('cardTag').textContent = t['tag_' + entry.tag] || '';

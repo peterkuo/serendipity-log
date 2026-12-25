@@ -2,13 +2,14 @@
 
 ## 目標與使用情境
 - 專案名稱：`serendipity-log`（繁中「岔路誌」／英文「Serendipity Log」）
-- 版本與階段：`v001 · Beta`（首版建立與發布）
+- 版本與階段：`v002 · Beta`（語料擴充至 1,000 則真實可考條目並發布）
 - 使用情境：全裝置靜態 Web App（偏手機單手拇指友善、桌機優雅居中）。開啟 1 秒內即讀一則真實可考的科學意外／宇宙理性微光／歷史偶然轉折，支援全輪不重複洗牌、本機書籤、精準 Google 史料深挖與 `#id` 深連結分享。
 
 ## 使用者已確認的偏好、專案例外及原因
 - 使用者全權授權總控與專屬對話直接開工、驗收、`git`、`gh`、發布、送入投遞箱並收尾。
 - 沿用 `world-words` 極簡紙卡母版，換上檔案索引卡質感、年份等寬標記、普魯士藍＋暗黃銅配色與清脆點卡滑紙音效。
-- 語料規模：120 則（cosmos 16 / physics 16 / chemistry 16 / biology 14 / medicine 16 / computing 14 / earth 14 / history 14），`zh-TW` / `en` 雙語敘事，外殼支援 18 語系。
+- 語料規模：**1,000 則**（8 大分類均分各 **125 則**：`cosmos`、`physics`、`chemistry`、`biology`、`medicine`、`computing`、`earth`、`history`；100% 保留 `v001` 既有前 120 則原 ID 與順序，避免舊 `#id` 分享連結跑位），`zh-TW` / `en` 雙語敘事，外殼支援 18 語系。
+- 編號顯示：主卡索引升級為最小 4 位數等寬格式（如 `0042 / 1000`），移除冗長 `FILE ` 前綴，在桌機、手機直向／橫向與 `de`、`ar`（RTL）皆零換行、零像素抖動。
 - 專案例外：無（完整對齊 `webapp-kit` 與 `TASTE.md`）。
 
 ## 檔案分工、資料保存、版本與快取機制
@@ -53,12 +54,13 @@ node ..\webapp-kit\tools\stability-smoke.mjs serendipity-log
 - GoatCounter：已配置於 `site.js`，僅於正式網址 `https://peterkuo.github.io/serendipity-log/` 非 iframe 線上狀態送出一次無參數瀏覽計數。
 
 ## 已測項目與結果、實機待測項目
-- `node --test tools/verify.mjs`：15/15 PASS（2026-12-25，移除 `.github/workflows/verify.yml` 後重驗通過）
-- `stability-lint.mjs serendipity-log`：0 error(s), 0 warn(s) PASS（2026-12-25）
-- `stability-smoke.mjs serendipity-log`：5/5 gates PASS（2026-12-25）
-- 遠端推送核對：`git rev-parse HEAD` 與 `git ls-remote origin refs/heads/main` 均為 `6a6e9e61f60de25eae4b54ea4fafbe2a078a1e5e`；GitHub Pages API 回報 `status: built`。
-- 未在本機驗成：`node tools/smoke.mjs --url https://peterkuo.github.io/serendipity-log/` 與 `curl.exe` 連線 `peterkuo.github.io:443`（含既有 `/webApps/`）皆逾時，未能取得 HTTP 200 回應；留待可連線環境或實機複驗。
-- 待補：GitHub Pages 正式站 HTTP/瀏覽器複驗、`webApps` 公開目錄 `flush` 與 `catalog.local` 補登、真機 iOS/Android Safari/Chrome 實測（未來轉正式版前安排 Persona QA）。
+- `v002 · Beta` 驗證（2026-12-25）：
+  - 全庫語料結構與跨分類查重：`1,000` 則（8 分類各 125 則），前 120 則原 ID 順序 100% 保留，`id`／`title.zh`／`title.en`／`story.zh`／`story.en`／`query` 零重複，跨分類高重疊查詢配對 `0` 對；`offline.html` 約 `1.23 MB`（`file://` 實開 `0` 錯誤）。
+  - `node --test tools/verify.mjs`：15/15 PASS（已強化檢查 `title.zh`、`story.zh/en`、`query` 零重複與 `>= 1000` 筆數下限）
+  - `stability-lint.mjs serendipity-log`：0 error(s), 0 warn(s) PASS
+  - `stability-smoke.mjs serendipity-log`：5/5 gates PASS
+  - 無頭瀏覽器 CDP 實測（`en 1280x800`、`zh-TW/de/ar 390x844`、`zh-TW 844x390`）：`cardIndex` 全數符合 `^\d{4} / 1000$`、`getClientRects().length === 1`、`jitterPx: 0`、零水平溢位、`card-head` 零溢位（移除負邊距後 `scrollWidth === clientWidth`）、手機橫向 `844x390` 全數免捲動可達且零被遮擋／零小於 44px 按鈕；1,000 則全輪洗牌唯一性 `1000/1000`（耗時 `1.2 ms`、`localStorage` 約 `27.6 KB`）、書籤重整還原 PASS、新舊 `#id` 深連結 PASS、`file://` 開啟 `offline.html` PASS、0 `console.error` / `pageerror`。
+- 待補：GitHub Pages `v002` 正式站 HTTP/瀏覽器複驗、`webApps` 公開目錄 `flush` 與 `catalog.local` 補登、真機 iOS/Android Safari/Chrome 實測（未來轉正式版前安排 Persona QA）。
 
 ## 已知限制與下一步
 - 語料內文目前提供高品質 `zh-TW` / `en`，其餘 16 語系閱讀內文回退英文。
