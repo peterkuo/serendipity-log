@@ -4,6 +4,7 @@
 // local bookmarks, #id deep linking, optional index-card tap sound, and 18-language shell.
 const STORAGE_KEY = 'serendipity-log:state:v1';
 const SCHEMA_VERSION = 1;
+const MAX_HISTORY = 30;
 const ENTRIES = typeof SERENDIPITY_ENTRIES !== 'undefined' ? SERENDIPITY_ENTRIES : [];
 const ENTRY_BY_ID = new Map(ENTRIES.map(e => [e.id, e]));
 
@@ -19,6 +20,10 @@ let state = {
 
 let currentLang = 'en';
 let activeEntryId = '';
+let viewHistory = [];
+let activeFilterTag = '';
+let filteredDeck = [];
+let filteredCursor = 0;
 let audioCtx = null;
 let toastTimer = null;
 let turnTimer = null;
@@ -44,16 +49,34 @@ function writeStorage() {
   }
 }
 
-function clearStorage() {
-  try {
-    localStorage.removeItem(STORAGE_KEY);
-  } catch {
-    // Ignore storage access errors.
+function resetSettingsKeepBookmarks() {
+  const saved = readStorage();
+  const preserved = [];
+  const seen = new Set();
+  const sources = [
+    ...(Array.isArray(state.bookmarks) ? state.bookmarks : []),
+    ...(Array.isArray(saved?.bookmarks) ? saved.bookmarks : [])
+  ];
+  for (const id of sources) {
+    if (typeof id === 'string' && ENTRY_BY_ID.has(id) && !seen.has(id)) {
+      seen.add(id);
+      preserved.push(id);
+    }
   }
+  state = {
+    schemaVersion: SCHEMA_VERSION,
+    lang: '',
+    sound: true,
+    bilingual: false,
+    deck: shuffledIds(),
+    cursor: 0,
+    bookmarks: preserved
+  };
+  writeStorage();
 }
 
-function shuffledIds(avoidFirstId) {
-  const arr = ENTRIES.map(e => e.id);
+function shuffledIds(avoidFirstId, pool) {
+  const arr = (pool || ENTRIES).map(e => typeof e === 'string' ? e : e.id);
   for (let i = arr.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     [arr[i], arr[j]] = [arr[j], arr[i]];
@@ -125,6 +148,22 @@ function padIndex(n, total) {
   return String(n).padStart(width, '0');
 }
 
+function hideToast() {
+  const toast = document.getElementById('toast');
+  if (!toast) return;
+  if (toastTimer) {
+    clearTimeout(toastTimer);
+    toastTimer = null;
+  }
+  if (typeof toast.hidePopover === 'function') {
+    try {
+      if (toast.matches(':popover-open')) toast.hidePopover();
+    } catch {}
+  }
+  toast.hidden = true;
+  undoAction = null;
+}
+
 function showToast(text, onUndo) {
   const toast = document.getElementById('toast');
   const toastText = document.getElementById('toastText');
@@ -138,9 +177,14 @@ function showToast(text, onUndo) {
     undoBtn.textContent = messages[currentLang].bookmarkUndo;
   }
   toast.hidden = false;
+  if (typeof toast.showPopover === 'function') {
+    try {
+      if (toast.matches(':popover-open')) toast.hidePopover();
+      toast.showPopover();
+    } catch {}
+  }
   toastTimer = setTimeout(() => {
-    toast.hidden = true;
-    undoAction = null;
+    hideToast();
   }, undoAction ? 3600 : 1900);
 }
 
@@ -210,9 +254,23 @@ function closeAudioQuietly() {
 function updateFeedbackLink() {
   const feedback = document.getElementById('feedback');
   if (!feedback) return;
-  const rel = typeof RELEASE === 'string' ? RELEASE : 'v002';
+  const rel = typeof RELEASE === 'string' ? RELEASE : 'v003';
   feedback.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?app=serendipity-log&v=' +
     encodeURIComponent(rel) + '&lang=' + encodeURIComponent(currentLang));
+}
+
+function pushHistory(id) {
+  if (!id || !ENTRY_BY_ID.has(id)) return;
+  if (viewHistory[viewHistory.length - 1] === id) return;
+  viewHistory.push(id);
+  if (viewHistory.length > MAX_HISTORY) viewHistory.shift();
+}
+
+function updatePrevButton() {
+  const prevBtn = document.getElementById('prevBtn');
+  if (!prevBtn) return;
+  prevBtn.disabled = viewHistory.length === 0;
+  prevBtn.setAttribute('aria-label', messages[currentLang].prevCard);
 }
 
 function renderCard(entry, animate) {
@@ -223,13 +281,25 @@ function renderCard(entry, animate) {
     const t = messages[currentLang];
     const lk = textKey(currentLang);
     const altKey = lk === 'zh' ? 'en' : 'zh';
-    const deckPos = state.deck[state.cursor] === entry.id ? state.cursor : state.deck.indexOf(entry.id);
+    const isFiltered = Boolean(activeFilterTag && entry.tag === activeFilterTag && filteredDeck.length);
+    const total = isFiltered ? filteredDeck.length : ENTRIES.length;
+    const deckPos = isFiltered
+      ? (filteredDeck[filteredCursor] === entry.id ? filteredCursor : filteredDeck.indexOf(entry.id))
+      : (state.deck[state.cursor] === entry.id ? state.cursor : state.deck.indexOf(entry.id));
     const idxNum = deckPos >= 0 ? deckPos + 1 : 1;
 
-    document.getElementById('cardIndex').textContent = padIndex(idxNum, ENTRIES.length) + ' / ' + padIndex(ENTRIES.length, ENTRIES.length);
+    document.getElementById('cardIndex').textContent = padIndex(idxNum, total) + ' / ' + padIndex(total, total);
     document.getElementById('cardYear').textContent = entry.year;
-    document.getElementById('entryYearLabel').textContent = entry.year;
-    document.getElementById('cardTag').textContent = t['tag_' + entry.tag] || '';
+
+    const tagLabel = t['tag_' + entry.tag] || '';
+    const tagBtn = document.getElementById('cardTag');
+    const tagText = document.getElementById('cardTagText');
+    if (tagText) tagText.textContent = tagLabel;
+    if (tagBtn) {
+      tagBtn.setAttribute('aria-pressed', String(activeFilterTag === entry.tag));
+      tagBtn.setAttribute('aria-label', t.filterTagAria + ': ' + tagLabel);
+    }
+
     document.getElementById('entryTitle').textContent = entry.title[lk];
     document.getElementById('entryStory').textContent = entry.story[lk];
 
@@ -254,6 +324,7 @@ function renderCard(entry, animate) {
       bmBtn.setAttribute('aria-pressed', String(isSaved));
       bmBtn.setAttribute('aria-label', isSaved ? t.bookmarkRemove : t.bookmarkAdd);
     }
+    updatePrevButton();
   };
 
   const reduceMotion = typeof matchMedia === 'function' &&
@@ -297,10 +368,13 @@ function renderBookmarks() {
     sub.textContent = entry.year + ' · ' + entry.source[lk];
     jump.append(title, sub);
     jump.addEventListener('click', () => {
-      const idx = state.deck.indexOf(id);
-      if (idx >= 0) {
-        state.cursor = idx;
-        writeStorage();
+      if (activeEntryId && activeEntryId !== id) {
+        pushHistory(activeEntryId);
+      }
+      if (activeFilterTag && entry.tag !== activeFilterTag) {
+        activeFilterTag = '';
+        filteredDeck = [];
+        filteredCursor = 0;
       }
       renderCard(entry, true);
       updateHash(id);
@@ -409,18 +483,81 @@ function updateHash(id) {
 function drawNext() {
   if (!ENTRIES.length) return;
   const lastId = activeEntryId || state.deck[state.cursor];
+
+  if (activeFilterTag && filteredDeck.length) {
+    let nextIdx = filteredCursor + 1;
+    if (nextIdx >= filteredDeck.length) {
+      filteredDeck = shuffledIds(lastId, filteredDeck);
+      nextIdx = 0;
+      showToast(messages[currentLang].cycleDone);
+    }
+    filteredCursor = nextIdx;
+    const nextEntry = ENTRY_BY_ID.get(filteredDeck[filteredCursor]) || ENTRIES[0];
+    if (lastId && lastId !== nextEntry.id) pushHistory(lastId);
+    playCardSound();
+    renderCard(nextEntry, true);
+    updateHash(nextEntry.id);
+    return;
+  }
+
   let nextCursor = state.cursor + 1;
   if (nextCursor >= state.deck.length) {
     state.deck = shuffledIds(lastId);
     nextCursor = 0;
     showToast(messages[currentLang].cycleDone);
   }
+  if (state.deck.length > 1 && state.deck[nextCursor] === lastId) {
+    nextCursor = (nextCursor + 1) % state.deck.length;
+  }
   state.cursor = nextCursor;
   const nextEntry = ENTRY_BY_ID.get(state.deck[state.cursor]) || ENTRIES[0];
+  if (lastId && lastId !== nextEntry.id) pushHistory(lastId);
   writeStorage();
   playCardSound();
   renderCard(nextEntry, true);
   updateHash(nextEntry.id);
+}
+
+function goPrevious() {
+  if (!viewHistory.length) return;
+  const prevId = viewHistory.pop();
+  const prevEntry = ENTRY_BY_ID.get(prevId);
+  updatePrevButton();
+  if (!prevEntry) return;
+  if (activeFilterTag && prevEntry.tag !== activeFilterTag) {
+    activeFilterTag = '';
+    filteredDeck = [];
+    filteredCursor = 0;
+  }
+  playCardSound();
+  renderCard(prevEntry, true);
+  updateHash(prevEntry.id);
+}
+
+function toggleTagFilter() {
+  const entry = ENTRY_BY_ID.get(activeEntryId);
+  if (!entry) return;
+  const t = messages[currentLang];
+  if (activeFilterTag === entry.tag) {
+    activeFilterTag = '';
+    filteredDeck = [];
+    filteredCursor = 0;
+    renderCard(entry, false);
+    showToast(t.filterOff);
+    return;
+  }
+  activeFilterTag = entry.tag;
+  const pool = state.deck.filter(id => ENTRY_BY_ID.get(id)?.tag === activeFilterTag);
+  const currentPos = pool.indexOf(entry.id);
+  if (currentPos > 0) {
+    filteredDeck = [entry.id, ...pool.slice(0, currentPos), ...pool.slice(currentPos + 1)];
+  } else {
+    filteredDeck = pool;
+  }
+  filteredCursor = 0;
+  renderCard(entry, false);
+  const tagName = t['tag_' + activeFilterTag] || activeFilterTag;
+  showToast(t.filterOn.replace('{tag}', tagName).replace('{count}', String(filteredDeck.length)));
 }
 
 function toggleBookmark() {
@@ -491,6 +628,7 @@ async function shareCurrentCard() {
   const url = buildShareURL(entry);
   const lk = textKey(currentLang);
   const text = '[' + entry.year + '] ' + entry.title[lk] + ' — ' + entry.story[lk];
+  const bundle = text + '\n' + url;
 
   if (navigator.share) {
     try {
@@ -502,18 +640,37 @@ async function shareCurrentCard() {
   }
   if (navigator.clipboard?.writeText) {
     try {
-      await navigator.clipboard.writeText(url);
+      await navigator.clipboard.writeText(bundle);
       showToast(messages[currentLang].copied);
       return;
     } catch {
       // Fall through to execCommand fallback.
     }
   }
-  if (copyFallback(url)) {
+  if (copyFallback(bundle)) {
     showToast(messages[currentLang].copied);
   } else {
     showToast(messages[currentLang].shareFailed);
   }
+}
+
+async function handleOfflineSearch(event) {
+  if (navigator.onLine !== false) return;
+  event.preventDefault();
+  const entry = ENTRY_BY_ID.get(activeEntryId);
+  const query = entry?.query || '';
+  let copied = false;
+  if (query && navigator.clipboard?.writeText) {
+    try {
+      await navigator.clipboard.writeText(query);
+      copied = true;
+    } catch {
+      copied = copyFallback(query);
+    }
+  } else if (query) {
+    copied = copyFallback(query);
+  }
+  showToast(copied ? messages[currentLang].offlineSearch : messages[currentLang].offlineSearchNoCopy);
 }
 
 function readHashEntry() {
@@ -532,7 +689,10 @@ function showErrorEscape() {
 }
 
 function bindEvents() {
+  document.getElementById('prevBtn')?.addEventListener('click', goPrevious);
   document.getElementById('nextBtn')?.addEventListener('click', drawNext);
+  document.getElementById('cardTag')?.addEventListener('click', toggleTagFilter);
+  document.getElementById('searchBtn')?.addEventListener('click', handleOfflineSearch);
   document.getElementById('shareBtn')?.addEventListener('click', shareCurrentCard);
   document.getElementById('bookmarkBtn')?.addEventListener('click', toggleBookmark);
 
@@ -572,26 +732,25 @@ function bindEvents() {
   document.getElementById('toastUndo')?.addEventListener('click', () => {
     if (typeof undoAction === 'function') {
       const fn = undoAction;
-      undoAction = null;
-      if (toastTimer) clearTimeout(toastTimer);
-      document.getElementById('toast').hidden = true;
+      hideToast();
       fn();
     }
   });
 
   document.getElementById('errorReload')?.addEventListener('click', () => location.assign(location.href));
   document.getElementById('errorReset')?.addEventListener('click', () => {
-    clearStorage();
+    resetSettingsKeepBookmarks();
     location.assign(location.href);
   });
 
   window.addEventListener('hashchange', () => {
     const target = readHashEntry();
     if (target && target.id !== activeEntryId) {
-      const idx = state.deck.indexOf(target.id);
-      if (idx >= 0) {
-        state.cursor = idx;
-        writeStorage();
+      if (activeEntryId) pushHistory(activeEntryId);
+      if (activeFilterTag && target.tag !== activeFilterTag) {
+        activeFilterTag = '';
+        filteredDeck = [];
+        filteredCursor = 0;
       }
       renderCard(target, true);
     }
@@ -623,6 +782,13 @@ function bindEvents() {
       if (tag === 'BUTTON' || tag === 'A') return;
       event.preventDefault();
       drawNext();
+    } else if (event.key === 'ArrowLeft') {
+      if (tag === 'BUTTON' || tag === 'A') return;
+      event.preventDefault();
+      goPrevious();
+    } else if (event.key === 'p' || event.key === 'P') {
+      event.preventDefault();
+      goPrevious();
     } else if (event.key === 'n' || event.key === 'N') {
       event.preventDefault();
       drawNext();
@@ -647,8 +813,6 @@ function init() {
   const hashed = readHashEntry();
   if (hashed) {
     activeEntryId = hashed.id;
-    const idx = state.deck.indexOf(hashed.id);
-    if (idx >= 0) state.cursor = idx;
   } else {
     activeEntryId = state.deck[state.cursor] || ENTRIES[0]?.id || '';
   }

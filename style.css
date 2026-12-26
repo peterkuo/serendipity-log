@@ -119,16 +119,16 @@ body {
 }
 
 #language {
-  min-height: var(--tap-min);
-  min-width: 112px;
-  max-width: 164px;
+  min-height: 40px;
+  min-width: 120px;
+  max-width: 185px;
   padding-inline: 12px 10px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--line);
-  background-color: var(--surface);
+  border-radius: 6px;
+  border: 1px solid var(--line-strong);
+  background-color: var(--bg);
   color: var(--ink);
   font: inherit;
-  font-size: 0.88rem;
+  font-size: 0.86rem;
   white-space: nowrap;
   cursor: pointer;
 }
@@ -217,7 +217,7 @@ body {
   align-items: center;
   gap: 10px;
   min-width: 0;
-  flex-shrink: 0;
+  overflow: hidden;
   white-space: nowrap;
 }
 
@@ -241,16 +241,34 @@ body {
   padding-inline-start: 10px;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .card-meta {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 2px;
   min-width: 0;
+  flex-shrink: 0;
 }
 
 .card-tag {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  padding: 0 2px;
+  border: 0;
+  background: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  cursor: pointer;
+  color: inherit;
+  font: inherit;
+}
+
+.card-tag-pill {
   font-size: 0.72rem;
   color: var(--accent);
   border: 1px solid rgba(45, 74, 94, 0.28);
@@ -259,6 +277,18 @@ body {
   padding: 2px 8px;
   letter-spacing: 0.03em;
   white-space: nowrap;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.card-tag:hover .card-tag-pill {
+  border-color: var(--accent);
+  background-color: rgba(45, 74, 94, 0.12);
+}
+
+.card-tag[aria-pressed="true"] .card-tag-pill {
+  background-color: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
 }
 
 .bookmark-btn {
@@ -306,16 +336,6 @@ body {
   justify-content: center;
   text-align: center;
   padding: clamp(22px, 4.6vh, 44px) 0 clamp(10px, 2.4vh, 22px);
-}
-
-.entry-year {
-  margin: 0 0 8px;
-  font-family: var(--font-mono);
-  font-size: clamp(1.1rem, 2.8vw, 1.48rem);
-  font-weight: 500;
-  letter-spacing: 0.12em;
-  color: var(--accent);
-  font-variant-numeric: tabular-nums;
 }
 
 .entry-title {
@@ -375,8 +395,15 @@ body {
 /* --- Bottom Thumb Action Dock --- */
 .dock {
   display: grid;
-  grid-template-columns: 1.25fr 1fr 1fr;
+  grid-template-columns: 1.35fr 1fr 1fr;
   gap: 10px;
+}
+
+.dock-nav {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px;
+  min-width: 0;
 }
 
 .btn {
@@ -395,10 +422,30 @@ body {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  transition: background-color 140ms ease, border-color 140ms ease, transform 90ms ease;
+  transition: background-color 140ms ease, border-color 140ms ease, transform 90ms ease, opacity 140ms ease;
 }
 
-.btn:active {
+.btn-prev {
+  min-width: 48px;
+  padding: 0 12px;
+  flex-shrink: 0;
+}
+
+[dir="rtl"] .btn-prev svg {
+  transform: scaleX(-1);
+}
+
+.btn:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+.btn:disabled:hover {
+  border-color: var(--line);
+  background-color: var(--surface);
+}
+
+.btn:not(:disabled):active {
   transform: translateY(1px);
 }
 
@@ -435,9 +482,12 @@ body {
   outline-offset: 2px;
 }
 
-/* --- Non-shifting Toast --- */
+/* --- Non-shifting Top-Layer Toast --- */
 .toast {
   position: fixed;
+  inset: auto;
+  margin: 0;
+  border: 0;
   left: 50%;
   bottom: calc(env(safe-area-inset-bottom, 0px) + 82px);
   transform: translateX(-50%);
@@ -824,27 +874,19 @@ dialog details pre {
 
 /* --- Mobile Portrait --- */
 @media (max-width: 640px) {
-  #language {
-    min-width: 7.4rem;
-    max-width: 8.6rem;
-    font-size: 0.84rem;
-  }
-
-  .brand-group {
-    flex-direction: column;
-    gap: 1px;
-  }
-
   .dock {
     grid-template-columns: 1fr 1fr;
   }
 
-  .btn-primary {
+  .dock-nav {
     grid-column: 1 / -1;
+  }
+
+  .btn-primary, .btn-prev {
     min-height: 52px;
   }
 
-  .btn-secondary {
+  .btn-secondary:not(.btn-prev) {
     min-height: 48px;
     font-size: 0.85rem;
     padding: 0 10px;
@@ -853,10 +895,6 @@ dialog details pre {
   .index-card {
     min-height: clamp(320px, 52dvh, 470px);
     padding: 12px 18px 24px;
-  }
-
-  .card-tag {
-    display: none;
   }
 
   .card-code {
@@ -871,6 +909,11 @@ dialog details pre {
   .card-year-pill {
     font-size: 0.76rem;
     padding-inline-start: 8px;
+  }
+
+  .card-tag-pill {
+    font-size: 0.7rem;
+    padding: 2px 6px;
   }
 }
 
@@ -890,11 +933,6 @@ dialog details pre {
 
   .card-body {
     padding: 8px 0 4px;
-  }
-
-  .entry-year {
-    font-size: 0.9rem;
-    margin-bottom: 2px;
   }
 
   .entry-title {

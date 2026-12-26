@@ -133,16 +133,16 @@ body {
 }
 
 #language {
-  min-height: var(--tap-min);
-  min-width: 112px;
-  max-width: 164px;
+  min-height: 40px;
+  min-width: 120px;
+  max-width: 185px;
   padding-inline: 12px 10px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--line);
-  background-color: var(--surface);
+  border-radius: 6px;
+  border: 1px solid var(--line-strong);
+  background-color: var(--bg);
   color: var(--ink);
   font: inherit;
-  font-size: 0.88rem;
+  font-size: 0.86rem;
   white-space: nowrap;
   cursor: pointer;
 }
@@ -231,7 +231,7 @@ body {
   align-items: center;
   gap: 10px;
   min-width: 0;
-  flex-shrink: 0;
+  overflow: hidden;
   white-space: nowrap;
 }
 
@@ -255,16 +255,34 @@ body {
   padding-inline-start: 10px;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .card-meta {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 2px;
   min-width: 0;
+  flex-shrink: 0;
 }
 
 .card-tag {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  padding: 0 2px;
+  border: 0;
+  background: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  cursor: pointer;
+  color: inherit;
+  font: inherit;
+}
+
+.card-tag-pill {
   font-size: 0.72rem;
   color: var(--accent);
   border: 1px solid rgba(45, 74, 94, 0.28);
@@ -273,6 +291,18 @@ body {
   padding: 2px 8px;
   letter-spacing: 0.03em;
   white-space: nowrap;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.card-tag:hover .card-tag-pill {
+  border-color: var(--accent);
+  background-color: rgba(45, 74, 94, 0.12);
+}
+
+.card-tag[aria-pressed="true"] .card-tag-pill {
+  background-color: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
 }
 
 .bookmark-btn {
@@ -320,16 +350,6 @@ body {
   justify-content: center;
   text-align: center;
   padding: clamp(22px, 4.6vh, 44px) 0 clamp(10px, 2.4vh, 22px);
-}
-
-.entry-year {
-  margin: 0 0 8px;
-  font-family: var(--font-mono);
-  font-size: clamp(1.1rem, 2.8vw, 1.48rem);
-  font-weight: 500;
-  letter-spacing: 0.12em;
-  color: var(--accent);
-  font-variant-numeric: tabular-nums;
 }
 
 .entry-title {
@@ -389,8 +409,15 @@ body {
 /* --- Bottom Thumb Action Dock --- */
 .dock {
   display: grid;
-  grid-template-columns: 1.25fr 1fr 1fr;
+  grid-template-columns: 1.35fr 1fr 1fr;
   gap: 10px;
+}
+
+.dock-nav {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px;
+  min-width: 0;
 }
 
 .btn {
@@ -409,10 +436,30 @@ body {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  transition: background-color 140ms ease, border-color 140ms ease, transform 90ms ease;
+  transition: background-color 140ms ease, border-color 140ms ease, transform 90ms ease, opacity 140ms ease;
 }
 
-.btn:active {
+.btn-prev {
+  min-width: 48px;
+  padding: 0 12px;
+  flex-shrink: 0;
+}
+
+[dir="rtl"] .btn-prev svg {
+  transform: scaleX(-1);
+}
+
+.btn:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+.btn:disabled:hover {
+  border-color: var(--line);
+  background-color: var(--surface);
+}
+
+.btn:not(:disabled):active {
   transform: translateY(1px);
 }
 
@@ -449,9 +496,12 @@ body {
   outline-offset: 2px;
 }
 
-/* --- Non-shifting Toast --- */
+/* --- Non-shifting Top-Layer Toast --- */
 .toast {
   position: fixed;
+  inset: auto;
+  margin: 0;
+  border: 0;
   left: 50%;
   bottom: calc(env(safe-area-inset-bottom, 0px) + 82px);
   transform: translateX(-50%);
@@ -838,27 +888,19 @@ dialog details pre {
 
 /* --- Mobile Portrait --- */
 @media (max-width: 640px) {
-  #language {
-    min-width: 7.4rem;
-    max-width: 8.6rem;
-    font-size: 0.84rem;
-  }
-
-  .brand-group {
-    flex-direction: column;
-    gap: 1px;
-  }
-
   .dock {
     grid-template-columns: 1fr 1fr;
   }
 
-  .btn-primary {
+  .dock-nav {
     grid-column: 1 / -1;
+  }
+
+  .btn-primary, .btn-prev {
     min-height: 52px;
   }
 
-  .btn-secondary {
+  .btn-secondary:not(.btn-prev) {
     min-height: 48px;
     font-size: 0.85rem;
     padding: 0 10px;
@@ -867,10 +909,6 @@ dialog details pre {
   .index-card {
     min-height: clamp(320px, 52dvh, 470px);
     padding: 12px 18px 24px;
-  }
-
-  .card-tag {
-    display: none;
   }
 
   .card-code {
@@ -885,6 +923,11 @@ dialog details pre {
   .card-year-pill {
     font-size: 0.76rem;
     padding-inline-start: 8px;
+  }
+
+  .card-tag-pill {
+    font-size: 0.7rem;
+    padding: 2px 6px;
   }
 }
 
@@ -904,11 +947,6 @@ dialog details pre {
 
   .card-body {
     padding: 8px 0 4px;
-  }
-
-  .entry-year {
-    font-size: 0.9rem;
-    margin-bottom: 2px;
   }
 
   .entry-title {
@@ -951,10 +989,9 @@ dialog details pre {
     <header class="topbar">
       <div class="brand-group">
         <strong id="appTitle" class="app-title">Serendipity Log</strong>
-        <span class="version-line" dir="ltr"><small id="version">v002 · Beta</small> <span class="byline">by TaiOne</span></span>
+        <span class="version-line" dir="ltr"><small id="version">v003 · Beta</small> <span class="byline">by TaiOne</span></span>
       </div>
       <div class="top-controls">
-        <select id="language" aria-label="Language"></select>
         <button id="help" type="button" class="icon-btn" aria-label="Help" aria-haspopup="dialog">?</button>
       </div>
     </header>
@@ -967,7 +1004,9 @@ dialog details pre {
             <span id="cardYear" class="card-year-pill" dir="ltr">1964</span>
           </div>
           <div class="card-meta">
-            <span id="cardTag" class="card-tag"></span>
+            <button id="cardTag" type="button" class="card-tag" aria-pressed="false" aria-label="Filter by category">
+              <span id="cardTagText" class="card-tag-pill"></span>
+            </button>
             <button id="bookmarkBtn" type="button" class="bookmark-btn" aria-label="Save bookmark" aria-pressed="false">
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M6.5 4.5h11a1 1 0 0 1 1 1v14l-6.5-4-6.5 4v-14a1 1 0 0 1 1-1Z"></path>
@@ -979,7 +1018,6 @@ dialog details pre {
         <div class="card-rule" aria-hidden="true"></div>
 
         <div class="card-body">
-          <p id="entryYearLabel" class="entry-year" dir="ltr">1964</p>
           <h1 id="entryTitle" class="entry-title" dir="auto">Cosmic Static</h1>
           <div class="hairline" aria-hidden="true"></div>
           <p id="entryStory" class="entry-story" dir="auto"></p>
@@ -990,16 +1028,24 @@ dialog details pre {
     </main>
 
     <nav class="dock" aria-label="Card actions">
-      <button id="nextBtn" type="button" class="btn btn-primary">
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M4 7h4l3 5-3 5H4"></path>
-          <path d="M20 7h-4l-2 3.2"></path>
-          <path d="M16 17h4"></path>
-          <path d="M18 5l2 2-2 2"></path>
-          <path d="M18 15l2 2-2 2"></path>
-        </svg>
-        <span data-text="nextCard">Draw next</span>
-      </button>
+      <div class="dock-nav">
+        <button id="prevBtn" type="button" class="btn btn-secondary btn-prev" aria-label="Previous entry" disabled>
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19 12H5"></path>
+            <path d="M11 6l-6 6 6 6"></path>
+          </svg>
+        </button>
+        <button id="nextBtn" type="button" class="btn btn-primary">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 7h4l3 5-3 5H4"></path>
+            <path d="M20 7h-4l-2 3.2"></path>
+            <path d="M16 17h4"></path>
+            <path d="M18 5l2 2-2 2"></path>
+            <path d="M18 15l2 2-2 2"></path>
+          </svg>
+          <span data-text="nextCard">Draw next</span>
+        </button>
+      </div>
       <a id="searchBtn" class="btn btn-secondary" href="#search" target="_blank" rel="noopener noreferrer">
         <span data-text="searchGoogle">Archive search</span>
         <span class="arrow-out" aria-hidden="true">↗</span>
@@ -1015,7 +1061,7 @@ dialog details pre {
     </nav>
   </div>
 
-  <div id="toast" class="toast" role="status" aria-live="polite" hidden>
+  <div id="toast" class="toast" role="status" aria-live="polite" popover="manual" hidden>
     <span id="toastText"></span>
     <button id="toastUndo" type="button" class="toast-undo" hidden data-text="bookmarkUndo">Undo</button>
   </div>
@@ -1046,6 +1092,10 @@ dialog details pre {
     <section class="dialog-section">
       <h3 data-text="prefsTitle">Preferences</h3>
       <div class="pref-row">
+        <label for="language" data-text="language">Language</label>
+        <select id="language" aria-label="Language"></select>
+      </div>
+      <div class="pref-row">
         <span data-text="soundLabel">Index card sound</span>
         <button id="soundToggle" type="button" class="chip-btn" aria-pressed="true">On</button>
       </div>
@@ -1070,7 +1120,7 @@ dialog details pre {
     <footer class="dialog-footer">
       <p class="muted-small" data-text="author"></p>
       <div class="footer-links">
-        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=serendipity-log&amp;v=v002&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=serendipity-log&amp;v=v003&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
         <a id="otherApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="otherApps">Explore other apps by TaiOne ↗</a>
         <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
 
@@ -1097,7 +1147,7 @@ SOFTWARE.</pre></details>
     </footer>
   </dialog>
 <script>
-const RELEASE = 'v002';
+const RELEASE = 'v003';
 </script>
 <script>
 'use strict';
@@ -1116,7 +1166,7 @@ const messages = {
     "bookmarkEmpty": "No saved entries yet. Tap the bookmark icon on any index card to keep it here locally.",
     "bookmarkRemoveLabel": "Remove",
     "bookmarkUndo": "Undo",
-    "savedBookmark": "Saved to local bookmarks.",
+    "savedBookmark": "Saved to local bookmarks (open ? to view).",
     "removedBookmark": "Removed from bookmarks.",
     "prefsTitle": "Preferences",
     "soundLabel": "Index card sound",
@@ -1130,9 +1180,9 @@ const messages = {
     "guideShuffle": "Tap Draw next to read all 1000 entries in a shuffled deck with no repeats until the full set has appeared.",
     "guideBookmark": "Bookmark notable entries on the card corner and revisit them right here anytime. Everything stays only on this device.",
     "guideShare": "Share this entry creates a link with #entry-id so anyone opening it lands on the exact same index card.",
-    "guideShortcuts": "Keyboard: Space / → draws next, B toggles bookmark, S shares, ? opens Help, Esc closes, Ctrl/⌘+S saves offline HTML.",
+    "guideShortcuts": "Keyboard: Space / → draws next, ← goes back, B toggles bookmark, S shares, ? opens Help, Esc closes, Ctrl/⌘+S saves offline HTML.",
     "guidePrivacy": "Zero accounts, zero tracking of saved entries or clicks, zero external CDNs. Use it offline anytime.",
-    "copied": "Link copied.",
+    "copied": "Story & link copied.",
     "shareFailed": "Could not copy link. Copy the address bar URL instead.",
     "cycleDone": "Archive complete — freshly shuffled.",
     "errorFallback": "Something unexpected happened. Your saved entries remain untouched.",
@@ -1175,7 +1225,13 @@ const messages = {
     "updated": "Update saved. It will apply next time you open the app.",
     "updateFailed": "Update failed. Try again when online.",
     "errorReload": "Reload",
-    "errorReset": "Reset settings"
+    "errorReset": "Reset settings",
+    "prevCard": "Previous entry",
+    "offlineSearch": "Offline — search term copied. Reconnect to look it up.",
+    "offlineSearchNoCopy": "You are offline. Reconnect to search this archive term.",
+    "filterOn": "Filtered: {tag} ({count}). Tap tag again for all.",
+    "filterOff": "Showing all entries.",
+    "filterTagAria": "Filter by category"
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -1190,7 +1246,7 @@ const messages = {
     "bookmarkEmpty": "還沒有收藏任何檔案。點選卡片右上角的書籤圖示，就會安靜保存在這台裝置裡。",
     "bookmarkRemoveLabel": "移除",
     "bookmarkUndo": "復原",
-    "savedBookmark": "已收藏至本機書籤。",
+    "savedBookmark": "已收藏至「？」本機書籤。",
     "removedBookmark": "已移除書籤。",
     "prefsTitle": "偏好設定",
     "soundLabel": "索引卡音效",
@@ -1204,9 +1260,9 @@ const messages = {
     "guideShuffle": "按下「抽下一則」以隨機洗牌順序瀏覽全部 1000 則檔案，一輪內保證不重複。",
     "guideBookmark": "點選卡片右上角書籤即可收藏於此，下次打開直接跳回閱讀。所有資料僅保存在本機。",
     "guideShare": "按下「分享這一則」會產生帶有 #id 的專屬連結，對方打開即停在同一張檔案卡。",
-    "guideShortcuts": "快捷鍵：空白鍵 / → 抽下一則、B 收藏書籤、S 分享、? 開啟說明、Esc 關閉、Ctrl/⌘+S 下載離線 HTML。",
+    "guideShortcuts": "快捷鍵：空白鍵 / → 抽下一則、← 上一則、B 收藏書籤、S 分享、? 開啟說明、Esc 關閉、Ctrl/⌘+S 下載離線 HTML。",
     "guidePrivacy": "免註冊、不記錄閱讀與點擊行為、零外部執行期 CDN，離線也能完整使用。",
-    "copied": "已複製這則檔案的專屬連結。",
+    "copied": "已複製故事與專屬連結。",
     "shareFailed": "無法自動複製，請直接複製瀏覽器網址列。",
     "cycleDone": "1000 則檔案已瀏覽一輪，已為你重新洗牌。",
     "errorFallback": "發生未預期的錯誤，但你的本機書籤仍安全保留。",
@@ -1249,7 +1305,13 @@ const messages = {
     "updated": "新版已下載，下次開啟時生效。",
     "updateFailed": "更新失敗，請確認連線後再試。",
     "errorReload": "重新載入",
-    "errorReset": "重設設定"
+    "errorReset": "重設設定",
+    "prevCard": "上一則",
+    "offlineSearch": "目前離線，已複製檢索詞，連線後即可深挖。",
+    "offlineSearchNoCopy": "目前離線，連線後即可深挖此關鍵字。",
+    "filterOn": "已篩選：{tag}（{count} 則），再點標籤恢復全部。",
+    "filterOff": "已恢復瀏覽全部檔案。",
+    "filterTagAria": "篩選此領域"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -1264,7 +1326,7 @@ const messages = {
     "bookmarkEmpty": "还没有收藏任何档案。点按卡片右上角的书签图标，就会安静保存在这台设备里。",
     "bookmarkRemoveLabel": "移除",
     "bookmarkUndo": "撤销",
-    "savedBookmark": "已收藏至本地书签。",
+    "savedBookmark": "已收藏至「？」本地书签。",
     "removedBookmark": "已移除书签。",
     "prefsTitle": "偏好设置",
     "soundLabel": "索引卡音效",
@@ -1278,9 +1340,9 @@ const messages = {
     "guideShuffle": "按下“抽下一则”以随机洗牌顺序浏览全部 1000 则档案，一轮内保证不重复。",
     "guideBookmark": "点按卡片右上角书签即可收藏于此，所有数据仅保存在本地。",
     "guideShare": "按下“分享这一则”会生成带有 #id 的专属链接，对方打开即停在同一张档案卡。",
-    "guideShortcuts": "快捷键：空格 / → 抽下一则、B 收藏书签、S 分享、? 打开说明、Esc 关闭、Ctrl/⌘+S 下载离线 HTML。",
+    "guideShortcuts": "快捷键：空格键 / → 抽下一则、← 上一则、B 收藏书签、S 分享、? 打开说明、Esc 关闭、Ctrl/⌘+S 下载离线 HTML。",
     "guidePrivacy": "免注册、不记录阅读与点击行为、零外部运行时 CDN，离线也能完整使用。",
-    "copied": "已复制链接。",
+    "copied": "已复制故事与专属链接。",
     "shareFailed": "无法自动复制，请直接复制浏览器地址栏。",
     "cycleDone": "1000 则档案已浏览一轮，已重新洗牌。",
     "errorFallback": "发生意外错误，你的本地书签仍安全保留。",
@@ -1323,7 +1385,13 @@ const messages = {
     "updated": "新版已下载，下次打开时生效。",
     "updateFailed": "更新失败，请检查网络后重试。",
     "errorReload": "重新加载",
-    "errorReset": "重置设置"
+    "errorReset": "重置设置",
+    "prevCard": "上一则",
+    "offlineSearch": "当前离线，已复制检索词，联网后即可深挖。",
+    "offlineSearchNoCopy": "当前离线，联网后即可深挖此关键词。",
+    "filterOn": "已筛选：{tag}（{count} 则），再点标签恢复全部。",
+    "filterOff": "已恢复浏览全部档案。",
+    "filterTagAria": "筛选此领域"
   },
   "ja": {
     "name": "日本語",
@@ -1338,7 +1406,7 @@ const messages = {
     "bookmarkEmpty": "保存した記録はまだありません。カード右上のしおりアイコンでこの端末に保存できます。",
     "bookmarkRemoveLabel": "削除",
     "bookmarkUndo": "元に戻す",
-    "savedBookmark": "この端末に保存しました。",
+    "savedBookmark": "「?」内のブックマークに保存しました。",
     "removedBookmark": "ブックマークを削除しました。",
     "prefsTitle": "設定",
     "soundLabel": "カード効果音",
@@ -1352,9 +1420,9 @@ const messages = {
     "guideShuffle": "「次のカード」で全 1000 件を重複なくシャッフル表示します。",
     "guideBookmark": "右上のしおりで保存したカードはこの端末だけに保管されます。",
     "guideShare": "「この記録を共有」で #id 付きリンクを作成し、同じカードを直接開けます。",
-    "guideShortcuts": "キーボード：Space / → 次へ、B 保存、S 共有、? ヘルプ、Esc 閉じる、Ctrl/⌘+S オフライン保存。",
+    "guideShortcuts": "キーボード：Space / → 次へ、← 戻る、B ブックマーク、S 共有、? ヘルプ、Esc 閉じる、Ctrl/⌘+S オフラインHTML保存。",
     "guidePrivacy": "アカウント不要・追跡なし・外部CDNなし。オフラインでも利用できます。",
-    "copied": "リンクをコピーしました。",
+    "copied": "記事とリンクをコピーしました。",
     "shareFailed": "コピーできませんでした。アドレスバーのURLをコピーしてください。",
     "cycleDone": "全件を一巡し、シャッフルし直しました。",
     "errorFallback": "問題が発生しましたが、保存した記録はそのまま残っています。",
@@ -1397,7 +1465,13 @@ const messages = {
     "updated": "次回起動時に新しいバージョンが適用されます。",
     "updateFailed": "更新できませんでした。接続を確認して再試行してください。",
     "errorReload": "再読み込み",
-    "errorReset": "設定を初期化"
+    "errorReset": "設定を初期化",
+    "prevCard": "前の項目",
+    "offlineSearch": "オフラインです。検索語をコピーしました。接続後に検索できます。",
+    "offlineSearchNoCopy": "オフラインです。接続後にこのキーワードを検索してください。",
+    "filterOn": "絞り込み：{tag}（{count}件）。再タップで全件表示。",
+    "filterOff": "すべての項目を表示します。",
+    "filterTagAria": "分野で絞り込む"
   },
   "ko": {
     "name": "한국어",
@@ -1412,7 +1486,7 @@ const messages = {
     "bookmarkEmpty": "아직 저장한 기록이 없습니다. 카드 오른쪽 위 북마크 아이콘을 눌러 기기에 저장하세요.",
     "bookmarkRemoveLabel": "삭제",
     "bookmarkUndo": "실행 취소",
-    "savedBookmark": "기기에 저장했습니다.",
+    "savedBookmark": "「?」 메뉴의 북마크에 저장되었습니다.",
     "removedBookmark": "북마크에서 삭제했습니다.",
     "prefsTitle": "설정",
     "soundLabel": "카드 효과음",
@@ -1426,9 +1500,9 @@ const messages = {
     "guideShuffle": "‘다음 카드’를 누르면 1000건을 중복 없이 한 바퀴 셔플해 볼 수 있습니다.",
     "guideBookmark": "북마크로 저장한 항목은 이 기기에만 안전하게 보관됩니다.",
     "guideShare": "#id 링크로 같은 카드를 바로 열 수 있습니다.",
-    "guideShortcuts": "단축키: Space / → 다음, B 저장, S 공유, ? 도움말, Esc 닫기, Ctrl/⌘+S 오프라인 저장.",
+    "guideShortcuts": "키보드: Space / → 다음, ← 이전, B 북마크, S 공유, ? 도움말, Esc 닫기, Ctrl/⌘+S 오프라인 HTML 저장.",
     "guidePrivacy": "계정 없음, 추적 없음, 외부 CDN 없음. 오프라인에서도 작동합니다.",
-    "copied": "링크를 복사했습니다.",
+    "copied": "이야기와 링크를 복사했습니다.",
     "shareFailed": "복사하지 못했습니다. 주소창의 URL을 복사하세요.",
     "cycleDone": "1000건을 모두 보아 다시 섞었습니다.",
     "errorFallback": "예상치 못한 오류가 발생했지만 저장한 기록은 안전합니다.",
@@ -1471,7 +1545,13 @@ const messages = {
     "updated": "새 버전은 다음에 열 때 적용됩니다.",
     "updateFailed": "업데이트에 실패했습니다. 연결을 확인하고 다시 시도하세요.",
     "errorReload": "새로고침",
-    "errorReset": "설정 초기화"
+    "errorReset": "설정 초기화",
+    "prevCard": "이전 항목",
+    "offlineSearch": "오프라인 상태입니다. 검색어를 복사했으니 연결 후 검색하세요.",
+    "offlineSearchNoCopy": "오프라인 상태입니다. 연결 후 이 키워드를 검색하세요.",
+    "filterOn": "필터: {tag} ({count}개). 태그를 다시 누르면 전체 보기.",
+    "filterOff": "전체 항목을 표시합니다.",
+    "filterTagAria": "분야별 필터"
   },
   "es": {
     "name": "Español",
@@ -1486,7 +1566,7 @@ const messages = {
     "bookmarkEmpty": "Aún no hay fichas guardadas. Toca el marcador en la esquina para guardarla localmente.",
     "bookmarkRemoveLabel": "Quitar",
     "bookmarkUndo": "Deshacer",
-    "savedBookmark": "Guardado localmente.",
+    "savedBookmark": "Guardado en marcadores (abre ? para verlos).",
     "removedBookmark": "Marcador eliminado.",
     "prefsTitle": "Preferencias",
     "soundLabel": "Sonido de ficha",
@@ -1500,9 +1580,9 @@ const messages = {
     "guideShuffle": "Toca Siguiente para recorrer las 1000 fichas barajadas sin repetir hasta completar el ciclo.",
     "guideBookmark": "Guarda tus fichas favoritas aquí; todo permanece únicamente en este dispositivo.",
     "guideShare": "Compartir genera un enlace con #id para abrir directamente la misma ficha.",
-    "guideShortcuts": "Teclado: Espacio / → siguiente, B marcador, S compartir, ? ayuda, Esc cerrar, Ctrl/⌘+S HTML sin conexión.",
+    "guideShortcuts": "Teclado: Espacio / → siguiente, ← anterior, B marcador, S compartir, ? ayuda, Esc cerrar, Ctrl/⌘+S guardar HTML sin conexión.",
     "guidePrivacy": "Sin cuentas, sin rastreo de lectura ni CDN externos. Funciona sin conexión.",
-    "copied": "Enlace copiado.",
+    "copied": "Historia y enlace copiados.",
     "shareFailed": "No se pudo copiar. Copia la URL de la barra de direcciones.",
     "cycleDone": "Ciclo completado — barajado de nuevo.",
     "errorFallback": "Algo inesperado ocurrió. Tus fichas guardadas siguen intactas.",
@@ -1545,7 +1625,13 @@ const messages = {
     "updated": "La actualización se aplicará la próxima vez que abras la aplicación.",
     "updateFailed": "No se pudo actualizar. Comprueba la conexión y vuelve a intentarlo.",
     "errorReload": "Recargar",
-    "errorReset": "Restablecer ajustes"
+    "errorReset": "Restablecer ajustes",
+    "prevCard": "Entrada anterior",
+    "offlineSearch": "Sin conexión: término copiado. Conéctate para buscarlo.",
+    "offlineSearchNoCopy": "Sin conexión. Conéctate para buscar este término.",
+    "filterOn": "Filtro: {tag} ({count}). Toca de nuevo para ver todos.",
+    "filterOff": "Mostrando todas las entradas.",
+    "filterTagAria": "Filtrar por categoría"
   },
   "pt": {
     "name": "Português",
@@ -1560,7 +1646,7 @@ const messages = {
     "bookmarkEmpty": "Nenhuma ficha salva ainda. Toque no ícone de marcador para salvar neste dispositivo.",
     "bookmarkRemoveLabel": "Remover",
     "bookmarkUndo": "Desfazer",
-    "savedBookmark": "Salvo localmente.",
+    "savedBookmark": "Salvo nos favoritos (abra ? para ver).",
     "removedBookmark": "Marcador removido.",
     "prefsTitle": "Preferências",
     "soundLabel": "Som de ficha",
@@ -1574,9 +1660,9 @@ const messages = {
     "guideShuffle": "Toque em Próxima para percorrer as 1000 fichas embaralhadas sem repetir até concluir o lote.",
     "guideBookmark": "Salve fichas favoritas aqui; tudo fica apenas neste dispositivo.",
     "guideShare": "Compartilhar cria um link com #id que abre exatamente a mesma ficha.",
-    "guideShortcuts": "Teclado: Espaço / → próxima, B salvar, S compartilhar, ? ajuda, Esc fechar, Ctrl/⌘+S HTML offline.",
+    "guideShortcuts": "Teclado: Espaço / → próxima, ← anterior, B favorito, S compartilhar, ? ajuda, Esc fechar, Ctrl/⌘+S salvar HTML offline.",
     "guidePrivacy": "Sem conta, sem rastreamento de cliques e sem CDN externo.",
-    "copied": "Link copiado.",
+    "copied": "História e link copiados.",
     "shareFailed": "Não foi possível copiar. Copie o endereço da barra.",
     "cycleDone": "Ciclo completo — embaralhado novamente.",
     "errorFallback": "Ocorreu um erro inesperado. Suas fichas salvas continuam intactas.",
@@ -1619,7 +1705,13 @@ const messages = {
     "updated": "A nova versão será aplicada na próxima vez que abrir o app.",
     "updateFailed": "Falha ao atualizar. Confira a conexão e tente novamente.",
     "errorReload": "Recarregar",
-    "errorReset": "Redefinir ajustes"
+    "errorReset": "Redefinir ajustes",
+    "prevCard": "Entrada anterior",
+    "offlineSearch": "Offline — termo copiado. Conecte-se para pesquisar.",
+    "offlineSearchNoCopy": "Você está offline. Conecte-se para pesquisar este termo.",
+    "filterOn": "Filtro: {tag} ({count}). Toque novamente para ver tudo.",
+    "filterOff": "Exibindo todas as entradas.",
+    "filterTagAria": "Filtrar por categoria"
   },
   "fr": {
     "name": "Français",
@@ -1634,7 +1726,7 @@ const messages = {
     "bookmarkEmpty": "Aucune fiche enregistrée. Touchez le signet pour conserver une fiche sur cet appareil.",
     "bookmarkRemoveLabel": "Retirer",
     "bookmarkUndo": "Annuler",
-    "savedBookmark": "Enregistré localement.",
+    "savedBookmark": "Enregistré dans les favoris (ouvrez ? pour voir).",
     "removedBookmark": "Retiré des favoris.",
     "prefsTitle": "Préférences",
     "soundLabel": "Son de fiche",
@@ -1648,9 +1740,9 @@ const messages = {
     "guideShuffle": "Touchez Suivante pour parcourir les 1000 fiches mélangées sans répétition avant la fin du jeu.",
     "guideBookmark": "Vos favoris restent uniquement stockés sur cet appareil.",
     "guideShare": "Partager génère un lien #id pointant exactement vers cette fiche.",
-    "guideShortcuts": "Clavier : Espace / → suivante, B favori, S partager, ? aide, Échap fermer, Ctrl/⌘+S HTML hors ligne.",
+    "guideShortcuts": "Clavier : Espace / → suivant, ← précédent, B favori, S partager, ? aide, Échap fermer, Ctrl/⌘+S enregistrer HTML hors ligne.",
     "guidePrivacy": "Sans compte, sans suivi de lecture, sans CDN externe.",
-    "copied": "Lien copié.",
+    "copied": "Histoire et lien copiés.",
     "shareFailed": "Copie impossible. Copiez l’URL depuis la barre d’adresse.",
     "cycleDone": "Série terminée — nouveau mélange.",
     "errorFallback": "Une erreur est survenue. Vos fiches enregistrées restent intactes.",
@@ -1693,7 +1785,13 @@ const messages = {
     "updated": "La mise à jour s’appliquera à la prochaine ouverture.",
     "updateFailed": "Échec de la mise à jour. Vérifiez la connexion et réessayez.",
     "errorReload": "Recharger",
-    "errorReset": "Réinitialiser"
+    "errorReset": "Réinitialiser",
+    "prevCard": "Entrée précédente",
+    "offlineSearch": "Hors ligne — terme copié. Reconnectez-vous pour rechercher.",
+    "offlineSearchNoCopy": "Vous êtes hors ligne. Reconnectez-vous pour lancer la recherche.",
+    "filterOn": "Filtre : {tag} ({count}). Appuyez encore pour tout afficher.",
+    "filterOff": "Affichage de toutes les entrées.",
+    "filterTagAria": "Filtrer par catégorie"
   },
   "de": {
     "name": "Deutsch",
@@ -1708,7 +1806,7 @@ const messages = {
     "bookmarkEmpty": "Noch keine Karten gespeichert. Tippen Sie auf das Lesezeichen-Symbol oben rechts.",
     "bookmarkRemoveLabel": "Entfernen",
     "bookmarkUndo": "Rückgängig",
-    "savedBookmark": "Lokal gespeichert.",
+    "savedBookmark": "In Lesezeichen gespeichert (über ? abrufbar).",
     "removedBookmark": "Lesezeichen entfernt.",
     "prefsTitle": "Einstellungen",
     "soundLabel": "Kartenklang",
@@ -1722,9 +1820,9 @@ const messages = {
     "guideShuffle": "Tippen Sie auf Nächste, um alle 1000 gemischten Karten ohne Wiederholung durchzublättern.",
     "guideBookmark": "Gespeicherte Karten verbleiben ausschließlich lokal auf diesem Gerät.",
     "guideShare": "Teilen erstellt einen #id-Link, der direkt dieselbe Archivkarte öffnet.",
-    "guideShortcuts": "Tasten: Leertaste / → weiter, B merken, S teilen, ? Hilfe, Esc schließen, Ctrl/⌘+S Offline-HTML.",
+    "guideShortcuts": "Tastatur: Leertaste / → nächster, ← zurück, B Lesezeichen, S teilen, ? Hilfe, Esc schließen, Ctrl/⌘+S Offline-HTML speichern.",
     "guidePrivacy": "Kein Konto, kein Tracking, keine externen CDNs. Offline nutzbar.",
-    "copied": "Link kopiert.",
+    "copied": "Geschichte & Link kopiert.",
     "shareFailed": "Kopieren fehlgeschlagen. Kopieren Sie die URL aus der Adressleiste.",
     "cycleDone": "Durchgang beendet — neu gemischt.",
     "errorFallback": "Ein unerwarteter Fehler ist aufgetreten. Ihre gespeicherten Karten bleiben erhalten.",
@@ -1767,7 +1865,13 @@ const messages = {
     "updated": "Das Update wird beim nächsten Öffnen wirksam.",
     "updateFailed": "Update fehlgeschlagen. Prüfe die Verbindung und versuche es erneut.",
     "errorReload": "Neu laden",
-    "errorReset": "Einstellungen zurücksetzen"
+    "errorReset": "Einstellungen zurücksetzen",
+    "prevCard": "Vorheriger Eintrag",
+    "offlineSearch": "Offline – Suchbegriff kopiert. Online erneut suchen.",
+    "offlineSearchNoCopy": "Du bist offline. Verbinde dich, um diesen Begriff zu suchen.",
+    "filterOn": "Filter: {tag} ({count}). Erneut tippen für alle.",
+    "filterOff": "Alle Einträge werden angezeigt.",
+    "filterTagAria": "Nach Kategorie filtern"
   },
   "it": {
     "name": "Italiano",
@@ -1782,7 +1886,7 @@ const messages = {
     "bookmarkEmpty": "Nessuna scheda salvata. Tocca l’icona del segnalibro per conservarla su questo dispositivo.",
     "bookmarkRemoveLabel": "Rimuovi",
     "bookmarkUndo": "Annulla",
-    "savedBookmark": "Salvato localmente.",
+    "savedBookmark": "Salvato nei segnalibri (apri ? per vederli).",
     "removedBookmark": "Segnalibro rimosso.",
     "prefsTitle": "Preferenze",
     "soundLabel": "Suono scheda",
@@ -1796,9 +1900,9 @@ const messages = {
     "guideShuffle": "Tocca Prossima per scorrere le 1000 schede mescolate senza ripetizioni fino alla fine del mazzo.",
     "guideBookmark": "Tutti i segnalibri restano esclusivamente su questo dispositivo.",
     "guideShare": "Condividi crea un link #id che apre esattamente la stessa scheda.",
-    "guideShortcuts": "Tasti: Spazio / → prossima, B salva, S condividi, ? aiuto, Esc chiudi, Ctrl/⌘+S HTML offline.",
+    "guideShortcuts": "Tastiera: Spazio / → successivo, ← precedente, B segnalibro, S condividi, ? guida, Esc chiudi, Ctrl/⌘+S salva HTML offline.",
     "guidePrivacy": "Nessun account, nessun tracciamento, nessun CDN esterno.",
-    "copied": "Link copiato.",
+    "copied": "Storia e link copiati.",
     "shareFailed": "Impossibile copiare. Copia l’URL dalla barra degli indirizzi.",
     "cycleDone": "Ciclo completato — mescolato di nuovo.",
     "errorFallback": "Si è verificato un errore. Le schede salvate non sono state modificate.",
@@ -1841,7 +1945,13 @@ const messages = {
     "updated": "L’aggiornamento sarà applicato alla prossima apertura.",
     "updateFailed": "Aggiornamento non riuscito. Verifica la connessione e riprova.",
     "errorReload": "Ricarica",
-    "errorReset": "Ripristina impostazioni"
+    "errorReset": "Ripristina impostazioni",
+    "prevCard": "Voce precedente",
+    "offlineSearch": "Offline — termine copiato. Riconnettiti per cercarlo.",
+    "offlineSearchNoCopy": "Sei offline. Riconnettiti per cercare questo termine.",
+    "filterOn": "Filtro: {tag} ({count}). Tocca di nuovo per vedere tutto.",
+    "filterOff": "Visualizzazione di tutte le voci.",
+    "filterTagAria": "Filtra per categoria"
   },
   "ru": {
     "name": "Русский",
@@ -1856,7 +1966,7 @@ const messages = {
     "bookmarkEmpty": "Закладок пока нет. Нажмите на значок закладки, чтобы сохранить карточку на устройстве.",
     "bookmarkRemoveLabel": "Удалить",
     "bookmarkUndo": "Отменить",
-    "savedBookmark": "Сохранено локально.",
+    "savedBookmark": "Сохранено в закладки (откройте ? для просмотра).",
     "removedBookmark": "Удалено из закладок.",
     "prefsTitle": "Настройки",
     "soundLabel": "Звук карточки",
@@ -1870,9 +1980,9 @@ const messages = {
     "guideShuffle": "Нажимайте «Следующая», чтобы пройти все 1000 карточек без повторов.",
     "guideBookmark": "Закладки хранятся только на этом устройстве.",
     "guideShare": "Кнопка «Поделиться» создаёт ссылку #id прямо на эту карточку.",
-    "guideShortcuts": "Клавиши: Пробел / → дальше, B закладка, S ссылка, ? справка, Esc закрыть, Ctrl/⌘+S HTML.",
+    "guideShortcuts": "Клавиатура: Пробел / → далее, ← назад, B закладка, S поделиться, ? справка, Esc закрыть, Ctrl/⌘+S сохранить HTML офлайн.",
     "guidePrivacy": "Без аккаунта, без слежки и внешних CDN. Работает офлайн.",
-    "copied": "Ссылка скопирована.",
+    "copied": "История и ссылка скопированы.",
     "shareFailed": "Не удалось скопировать. Скопируйте адрес из строки браузера.",
     "cycleDone": "Колода пройдена — перемешано заново.",
     "errorFallback": "Произошла ошибка. Ваши закладки не пострадали.",
@@ -1915,7 +2025,13 @@ const messages = {
     "updated": "Новая версия будет доступна при следующем запуске.",
     "updateFailed": "Не удалось обновить. Проверьте подключение и повторите попытку.",
     "errorReload": "Перезагрузить",
-    "errorReset": "Сбросить настройки"
+    "errorReset": "Сбросить настройки",
+    "prevCard": "Предыдущая запись",
+    "offlineSearch": "Офлайн — запрос скопирован. Подключитесь к сети для поиска.",
+    "offlineSearchNoCopy": "Вы офлайн. Подключитесь к сети для поиска.",
+    "filterOn": "Фильтр: {tag} ({count}). Нажмите снова для всех.",
+    "filterOff": "Показаны все записи.",
+    "filterTagAria": "Фильтр по категории"
   },
   "tr": {
     "name": "Türkçe",
@@ -1930,7 +2046,7 @@ const messages = {
     "bookmarkEmpty": "Henüz kayıt yok. Kartı bu cihazda saklamak için köşedeki yer imi simgesine dokunun.",
     "bookmarkRemoveLabel": "Kaldır",
     "bookmarkUndo": "Geri al",
-    "savedBookmark": "Bu cihaza kaydedildi.",
+    "savedBookmark": "Yer imlerine kaydedildi (görmek için ? açın).",
     "removedBookmark": "Yer iminden kaldırıldı.",
     "prefsTitle": "Tercihler",
     "soundLabel": "Kart sesi",
@@ -1944,9 +2060,9 @@ const messages = {
     "guideShuffle": "Sonraki düğmesiyle 1000 kartı tekrar etmeden karıştırılmış sırayla okuyun.",
     "guideBookmark": "Kaydedilen tüm kartlar yalnızca bu cihazda tutulur.",
     "guideShare": "Paylaş, aynı kartı açan #id bağlantısı oluşturur.",
-    "guideShortcuts": "Klavye: Boşluk / → sonraki, B yer imi, S paylaş, ? yardım, Esc kapat, Ctrl/⌘+S çevrimdışı HTML.",
+    "guideShortcuts": "Klavye: Boşluk / → sonraki, ← önceki, B yer imi, S paylaş, ? yardım, Esc kapat, Ctrl/⌘+S çevrimdışı HTML kaydet.",
     "guidePrivacy": "Hesap yok, takip yok, harici CDN yok.",
-    "copied": "Bağlantı kopyalandı.",
+    "copied": "Hikâye ve bağlantı kopyalandı.",
     "shareFailed": "Kopyalanamadı. Adres çubuğundaki URL’yi kopyalayın.",
     "cycleDone": "Tüm kartlar bitti — yeniden karıştırıldı.",
     "errorFallback": "Beklenmeyen bir hata oluştu. Kayıtlarınız güvende.",
@@ -1989,7 +2105,13 @@ const messages = {
     "updated": "Güncelleme bir sonraki açılışta uygulanacak.",
     "updateFailed": "Güncelleme başarısız. Bağlantıyı kontrol edip tekrar deneyin.",
     "errorReload": "Yeniden yükle",
-    "errorReset": "Ayarları sıfırla"
+    "errorReset": "Ayarları sıfırla",
+    "prevCard": "Önceki kayıt",
+    "offlineSearch": "Çevrimdışı — arama terimi kopyalandı. Bağlanınca arayın.",
+    "offlineSearchNoCopy": "Çevrimdışısınız. Aramak için internete bağlanın.",
+    "filterOn": "Filtre: {tag} ({count}). Tümü için tekrar dokunun.",
+    "filterOff": "Tüm kayıtlar gösteriliyor.",
+    "filterTagAria": "Kategoriye göre filtrele"
   },
   "ar": {
     "name": "العربية",
@@ -2004,7 +2126,7 @@ const messages = {
     "bookmarkEmpty": "لا توجد بطاقات محفوظة بعد. اضغط على أيقونة الإشارة المرجعية لحفظها على هذا الجهاز.",
     "bookmarkRemoveLabel": "إزالة",
     "bookmarkUndo": "تراجع",
-    "savedBookmark": "تم الحفظ محلياً.",
+    "savedBookmark": "تم الحفظ في الإشارات المرجعية (افتح ? للعرض).",
     "removedBookmark": "تمت الإزالة من المحفوظات.",
     "prefsTitle": "التفضيلات",
     "soundLabel": "صوت البطاقة",
@@ -2018,9 +2140,9 @@ const messages = {
     "guideShuffle": "اضغط على «البطاقة التالية» لتصفح البطاقات الـ 1000 بترتيب عشوائي دون تكرار.",
     "guideBookmark": "تبقى جميع البطاقات المحفوظة على هذا الجهاز فقط.",
     "guideShare": "تنشئ المشاركة رابط #id يفتح البطاقة نفسها مباشرة.",
-    "guideShortcuts": "الاختصارات: مسافة / → التالي، B حفظ، S مشاركة، ? مساعدة، Esc إغلاق، Ctrl/⌘+S تنزيل HTML.",
+    "guideShortcuts": "لوحة المفاتيح: المسافة / → التالي، ← السابق، B إشارة مرجعية، S مشاركة، ? مساعدة، Esc إغلاق، Ctrl/⌘+S حفظ HTML دون اتصال.",
     "guidePrivacy": "بدون حسابات، بدون تتبع، وبدون شبكات خارجية.",
-    "copied": "تم نسخ الرابط.",
+    "copied": "تم نسخ القصة والرابط.",
     "shareFailed": "تعذر النسخ. انسخ الرابط من شريط العنوان.",
     "cycleDone": "انتهت المجموعة — أُعيد خلط البطاقات.",
     "errorFallback": "حدث خطأ غير متوقع، لكن بطاقاتك المحفوظة سليمة.",
@@ -2063,7 +2185,13 @@ const messages = {
     "updated": "سيُطبَّق التحديث عند فتح التطبيق في المرة القادمة.",
     "updateFailed": "تعذّر التحديث. تحقّق من الاتصال وحاول مجددًا.",
     "errorReload": "إعادة التحميل",
-    "errorReset": "إعادة ضبط الإعدادات"
+    "errorReset": "إعادة ضبط الإعدادات",
+    "prevCard": "البطاقة السابقة",
+    "offlineSearch": "غير متصل — تم نسخ عبارة البحث. اتصل بالإنترنت للبحث.",
+    "offlineSearchNoCopy": "أنت غير متصل. اتصل بالإنترنت للبحث عن هذه العبارة.",
+    "filterOn": "تصفية: {tag} ({count}). اضغط مجدداً لعرض الكل.",
+    "filterOff": "عرض جميع البطاقات.",
+    "filterTagAria": "تصفية حسب الفئة"
   },
   "hi": {
     "name": "हिन्दी",
@@ -2078,7 +2206,7 @@ const messages = {
     "bookmarkEmpty": "अभी कोई कार्ड सहेजा नहीं गया। कार्ड को इस डिवाइस पर रखने के लिए बुकमार्क आइकन दबाएँ।",
     "bookmarkRemoveLabel": "हटाएँ",
     "bookmarkUndo": "पूर्ववत करें",
-    "savedBookmark": "इस डिवाइस पर सहेजा गया।",
+    "savedBookmark": "बुकमार्क में सहेजा गया (देखने के लिए ? खोलें)।",
     "removedBookmark": "बुकमार्क हटाया गया।",
     "prefsTitle": "प्राथमिकताएँ",
     "soundLabel": "कार्ड ध्वनि",
@@ -2092,9 +2220,9 @@ const messages = {
     "guideShuffle": "बिना दोहराव के सभी 1000 कार्ड क्रम से पढ़ने के लिए अगला कार्ड दबाएँ।",
     "guideBookmark": "सहेजे गए सभी कार्ड केवल इसी डिवाइस पर रहते हैं।",
     "guideShare": "साझा करने पर #id लिंक बनता है जो सीधे वही कार्ड खोलता है।",
-    "guideShortcuts": "कीबोर्ड: Space / → अगला, B बुकमार्क, S साझा, ? मदद, Esc बंद, Ctrl/⌘+S ऑफ़लाइन HTML।",
+    "guideShortcuts": "कीबोर्ड: Space / → अगला, ← पिछला, B बुकमार्क, S साझा करें, ? सहायता, Esc बंद करें, Ctrl/⌘+S ऑफ़लाइन HTML सहेजें।",
     "guidePrivacy": "कोई खाता नहीं, कोई ट्रैकिंग नहीं, कोई बाहरी CDN नहीं।",
-    "copied": "लिंक कॉपी हुआ।",
+    "copied": "कहानी और लिंक कॉपी किए गए।",
     "shareFailed": "कॉपी नहीं हो सका। एड्रेस बार से लिंक कॉपी करें।",
     "cycleDone": "सभी 1000 कार्ड पूरे — फिर से मिलाए गए।",
     "errorFallback": "कोई अनपेक्षित त्रुटि हुई, पर आपके सहेजे कार्ड सुरक्षित हैं।",
@@ -2137,7 +2265,13 @@ const messages = {
     "updated": "अगली बार ऐप खोलने पर नया संस्करण लागू होगा।",
     "updateFailed": "अपडेट नहीं हुआ। कनेक्शन जाँचकर फिर प्रयास करें।",
     "errorReload": "फिर लोड करें",
-    "errorReset": "सेटिंग्स रीसेट करें"
+    "errorReset": "सेटिंग्स रीसेट करें",
+    "prevCard": "पिछली प्रविष्टि",
+    "offlineSearch": "ऑफ़लाइन — खोज शब्द कॉपी किया गया। खोजने के लिए ऑनलाइन आएं।",
+    "offlineSearchNoCopy": "आप ऑफ़लाइन हैं। खोजने के लिए इंटरनेट से जुड़ें।",
+    "filterOn": "फ़िल्टर: {tag} ({count})। सभी देखने के लिए फिर टैप करें।",
+    "filterOff": "सभी प्रविष्टियाँ दिखाई जा रही हैं।",
+    "filterTagAria": "श्रेणी के अनुसार फ़िल्टर करें"
   },
   "bn": {
     "name": "বাংলা",
@@ -2152,7 +2286,7 @@ const messages = {
     "bookmarkEmpty": "এখনও কোনো নথি সংরক্ষিত নেই। এই ডিভাইসে রাখতে বুকমার্ক আইকনে ট্যাপ করুন।",
     "bookmarkRemoveLabel": "সরান",
     "bookmarkUndo": "পূর্বাবস্থায় ফেরান",
-    "savedBookmark": "স্থানীয়ভাবে সংরক্ষিত হয়েছে।",
+    "savedBookmark": "বুকমার্কে সংরক্ষিত (দেখতে ? খুলুন)।",
     "removedBookmark": "বুকমার্ক সরানো হয়েছে।",
     "prefsTitle": "পছন্দসমূহ",
     "soundLabel": "কার্ডের শব্দ",
@@ -2166,9 +2300,9 @@ const messages = {
     "guideShuffle": "পুনরাবৃত্তি ছাড়া ১০০০টি কার্ড দেখতে ‘পরবর্তী কার্ড’ চাপুন।",
     "guideBookmark": "সংরক্ষিত কার্ড কেবল এই ডিভাইসেই থাকে।",
     "guideShare": "শেয়ার করলে #id লিংক তৈরি হয় যা সরাসরি একই কার্ড খোলে।",
-    "guideShortcuts": "কীবোর্ড: Space / → পরবর্তী, B সংরক্ষণ, S শেয়ার, ? সহায়তা, Esc বন্ধ, Ctrl/⌘+S HTML।",
+    "guideShortcuts": "কীবোর্ড: Space / → পরেরটি, ← আগেরটি, B বুকমার্ক, S শেয়ার, ? সাহায্য, Esc বন্ধ, Ctrl/⌘+S অফলাইন HTML সংরক্ষণ।",
     "guidePrivacy": "কোনো অ্যাকাউন্ট, ট্র্যাকিং বা বাহ্যিক CDN নেই।",
-    "copied": "লিংক কপি হয়েছে।",
+    "copied": "গল্প ও লিংক কপি করা হয়েছে।",
     "shareFailed": "কপি করা যায়নি। ঠিকানা বার থেকে লিংক কপি করুন।",
     "cycleDone": "১০০০টি কার্ড শেষ — নতুন করে সাজানো হয়েছে।",
     "errorFallback": "একটি ত্রুটি ঘটেছে, তবে আপনার সংরক্ষিত কার্ড নিরাপদ আছে।",
@@ -2211,7 +2345,13 @@ const messages = {
     "updated": "পরের বার অ্যাপ খুললে নতুন সংস্করণ চালু হবে।",
     "updateFailed": "আপডেট হয়নি। সংযোগ দেখে আবার চেষ্টা করুন।",
     "errorReload": "পুনরায় লোড করুন",
-    "errorReset": "সেটিংস রিসেট করুন"
+    "errorReset": "সেটিংস রিসেট করুন",
+    "prevCard": "আগের এন্ট্রি",
+    "offlineSearch": "অফলাইন — অনুসন্ধান শব্দ কপি করা হয়েছে। অনলাইনে গিয়ে খুঁজুন।",
+    "offlineSearchNoCopy": "আপনি অফলাইনে আছেন। অনুসন্ধান করতে ইন্টারনেটে যুক্ত হন।",
+    "filterOn": "ফিল্টার: {tag} ({count})। সব দেখতে আবার ট্যাপ করুন।",
+    "filterOff": "সব এন্ট্রি দেখানো হচ্ছে।",
+    "filterTagAria": "বিভাগ অনুযায়ী ফিল্টার করুন"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -2226,7 +2366,7 @@ const messages = {
     "bookmarkEmpty": "Belum ada catatan tersimpan. Ketuk ikon marka di sudut kartu untuk menyimpan secara lokal.",
     "bookmarkRemoveLabel": "Hapus",
     "bookmarkUndo": "Urungkan",
-    "savedBookmark": "Tersimpan di perangkat ini.",
+    "savedBookmark": "Tersimpan di markah (buka ? untuk melihat).",
     "removedBookmark": "Marka dihapus.",
     "prefsTitle": "Preferensi",
     "soundLabel": "Suara kartu",
@@ -2240,9 +2380,9 @@ const messages = {
     "guideShuffle": "Ketuk Kartu berikutnya untuk menelusuri 1000 catatan acak tanpa pengulangan.",
     "guideBookmark": "Semua catatan tersimpan hanya berada di perangkat ini.",
     "guideShare": "Bagikan membuat tautan #id yang langsung membuka kartu yang sama.",
-    "guideShortcuts": "Pintasan: Spasi / → lanjut, B marka, S bagikan, ? bantuan, Esc tutup, Ctrl/⌘+S HTML luring.",
+    "guideShortcuts": "Papan ketik: Spasi / → berikutnya, ← sebelumnya, B markah, S bagikan, ? bantuan, Esc tutup, Ctrl/⌘+S simpan HTML luring.",
     "guidePrivacy": "Tanpa akun, tanpa pelacakan, tanpa CDN eksternal.",
-    "copied": "Tautan disalin.",
+    "copied": "Kisah & tautan disalin.",
     "shareFailed": "Gagal menyalin. Salin URL dari bilah alamat.",
     "cycleDone": "Satu putaran selesai — diacak ulang.",
     "errorFallback": "Terjadi kesalahan tak terduga. Catatan tersimpan tetap aman.",
@@ -2285,7 +2425,13 @@ const messages = {
     "updated": "Pembaruan akan diterapkan saat aplikasi dibuka kembali.",
     "updateFailed": "Pembaruan gagal. Periksa koneksi dan coba lagi.",
     "errorReload": "Muat ulang",
-    "errorReset": "Atur ulang"
+    "errorReset": "Atur ulang",
+    "prevCard": "Entri sebelumnya",
+    "offlineSearch": "Luring — kata kunci disalin. Sambungkan internet untuk mencari.",
+    "offlineSearchNoCopy": "Anda sedang luring. Sambungkan internet untuk mencari.",
+    "filterOn": "Filter: {tag} ({count}). Ketuk lagi untuk semua.",
+    "filterOff": "Menampilkan semua entri.",
+    "filterTagAria": "Filter menurut kategori"
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -2300,7 +2446,7 @@ const messages = {
     "bookmarkEmpty": "Chưa có mục nào. Nhấn biểu tượng dấu trang trên thẻ để lưu tại máy này.",
     "bookmarkRemoveLabel": "Xóa",
     "bookmarkUndo": "Hoàn tác",
-    "savedBookmark": "Đã lưu trên thiết bị này.",
+    "savedBookmark": "Đã lưu vào dấu trang (mở ? để xem).",
     "removedBookmark": "Đã bỏ dấu trang.",
     "prefsTitle": "Tùy chọn",
     "soundLabel": "Âm thanh thẻ",
@@ -2314,9 +2460,9 @@ const messages = {
     "guideShuffle": "Nhấn Thẻ tiếp theo để xem ngẫu nhiên cả 1000 thẻ mà không lặp lại.",
     "guideBookmark": "Mọi mục đã lưu chỉ nằm trên thiết bị này.",
     "guideShare": "Chia sẻ tạo liên kết #id mở đúng thẻ hiện tại.",
-    "guideShortcuts": "Phím tắt: Space / → tiếp, B lưu, S chia sẻ, ? trợ giúp, Esc đóng, Ctrl/⌘+S lưu HTML.",
+    "guideShortcuts": "Phím tắt: Space / → tiếp theo, ← quay lại, B đánh dấu, S chia sẻ, ? trợ giúp, Esc đóng, Ctrl/⌘+S lưu HTML ngoại tuyến.",
     "guidePrivacy": "Không tài khoản, không theo dõi, không CDN ngoài.",
-    "copied": "Đã sao chép liên kết.",
+    "copied": "Đã sao chép câu chuyện & liên kết.",
     "shareFailed": "Không thể sao chép. Hãy chép URL trên thanh địa chỉ.",
     "cycleDone": "Đã xem hết một vòng — đã xáo lại.",
     "errorFallback": "Đã xảy ra lỗi nhưng các mục đã lưu vẫn an toàn.",
@@ -2359,7 +2505,13 @@ const messages = {
     "updated": "Bản cập nhật sẽ có hiệu lực khi mở ứng dụng lần tới.",
     "updateFailed": "Không thể cập nhật. Hãy kiểm tra kết nối và thử lại.",
     "errorReload": "Tải lại",
-    "errorReset": "Đặt lại cài đặt"
+    "errorReset": "Đặt lại cài đặt",
+    "prevCard": "Mục trước",
+    "offlineSearch": "Đang ngoại tuyến — đã sao chép từ khóa để tra khi có mạng.",
+    "offlineSearchNoCopy": "Bạn đang ngoại tuyến. Hãy kết nối mạng để tra cứu.",
+    "filterOn": "Đã lọc: {tag} ({count}). Nhấn lại để xem tất cả.",
+    "filterOff": "Đang hiển thị tất cả các mục.",
+    "filterTagAria": "Lọc theo lĩnh vực"
   },
   "th": {
     "name": "ไทย",
@@ -2374,7 +2526,7 @@ const messages = {
     "bookmarkEmpty": "ยังไม่มีรายการที่บันทึก แตะไอคอนที่คั่นมุมบัตรเพื่อเก็บไว้ในเครื่องนี้",
     "bookmarkRemoveLabel": "ลบ",
     "bookmarkUndo": "เลิกทำ",
-    "savedBookmark": "บันทึกไว้ในเครื่องนี้แล้ว",
+    "savedBookmark": "บันทึกในบุ๊กมาร์กแล้ว (เปิด ? เพื่อดู)",
     "removedBookmark": "ลบที่คั่นแล้ว",
     "prefsTitle": "การตั้งค่า",
     "soundLabel": "เสียงพลิกบัตร",
@@ -2388,9 +2540,9 @@ const messages = {
     "guideShuffle": "แตะใบถัดไปเพื่ออ่านครบทั้ง 1000 รายการแบบสุ่มไม่ซ้ำจนครบรอบ",
     "guideBookmark": "รายการที่บันทึกจะเก็บไว้เฉพาะในอุปกรณ์นี้เท่านั้น",
     "guideShare": "แชร์จะสร้างลิงก์ #id ที่เปิดไปยังบัตรใบเดิมได้โดยตรง",
-    "guideShortcuts": "คีย์ลัด: Space / → ถัดไป, B บันทึก, S แชร์, ? วิธีใช้, Esc ปิด, Ctrl/⌘+S บันทึก HTML",
+    "guideShortcuts": "แป้นพิมพ์: Space / → ถัดไป, ← ก่อนหน้า, B บุ๊กมาร์ก, S แชร์, ? วิธีใช้, Esc ปิด, Ctrl/⌘+S บันทึก HTML ออฟไลน์",
     "guidePrivacy": "ไม่ต้องมีบัญชี ไม่ติดตามการใช้งาน ไม่มี CDN ภายนอก",
-    "copied": "คัดลอกลิงก์แล้ว",
+    "copied": "คัดลอกเรื่องราวและลิงก์แล้ว",
     "shareFailed": "คัดลอกไม่ได้ โปรดคัดลอก URL จากแถบที่อยู่",
     "cycleDone": "ครบทั้ง 1000 ใบแล้ว — สับใหม่เรียบร้อย",
     "errorFallback": "เกิดข้อผิดพลาด แต่รายการที่คุณบันทึกไว้ยังปลอดภัย",
@@ -2433,7 +2585,13 @@ const messages = {
     "updated": "เวอร์ชันใหม่จะมีผลเมื่อเปิดแอปครั้งถัดไป",
     "updateFailed": "อัปเดตไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง",
     "errorReload": "โหลดใหม่",
-    "errorReset": "รีเซ็ตการตั้งค่า"
+    "errorReset": "รีเซ็ตการตั้งค่า",
+    "prevCard": "รายการก่อนหน้า",
+    "offlineSearch": "ออฟไลน์ — คัดลอกคำค้นแล้ว เชื่อมต่อเพื่อค้นหาภายหลัง",
+    "offlineSearchNoCopy": "คุณกำลังออฟไลน์ เชื่อมต่ออินเทอร์เน็ตเพื่อค้นหาคำนี้",
+    "filterOn": "กรอง: {tag} ({count}) แตะอีกครั้งเพื่อดูทั้งหมด",
+    "filterOff": "แสดงรายการทั้งหมดแล้ว",
+    "filterTagAria": "กรองตามหมวดหมู่"
   }
 };
 
@@ -20475,6 +20633,7 @@ if (typeof module !== 'undefined' && module.exports) {
 // local bookmarks, #id deep linking, optional index-card tap sound, and 18-language shell.
 const STORAGE_KEY = 'serendipity-log:state:v1';
 const SCHEMA_VERSION = 1;
+const MAX_HISTORY = 30;
 const ENTRIES = typeof SERENDIPITY_ENTRIES !== 'undefined' ? SERENDIPITY_ENTRIES : [];
 const ENTRY_BY_ID = new Map(ENTRIES.map(e => [e.id, e]));
 
@@ -20490,6 +20649,10 @@ let state = {
 
 let currentLang = 'en';
 let activeEntryId = '';
+let viewHistory = [];
+let activeFilterTag = '';
+let filteredDeck = [];
+let filteredCursor = 0;
 let audioCtx = null;
 let toastTimer = null;
 let turnTimer = null;
@@ -20515,16 +20678,34 @@ function writeStorage() {
   }
 }
 
-function clearStorage() {
-  try {
-    localStorage.removeItem(STORAGE_KEY);
-  } catch {
-    // Ignore storage access errors.
+function resetSettingsKeepBookmarks() {
+  const saved = readStorage();
+  const preserved = [];
+  const seen = new Set();
+  const sources = [
+    ...(Array.isArray(state.bookmarks) ? state.bookmarks : []),
+    ...(Array.isArray(saved?.bookmarks) ? saved.bookmarks : [])
+  ];
+  for (const id of sources) {
+    if (typeof id === 'string' && ENTRY_BY_ID.has(id) && !seen.has(id)) {
+      seen.add(id);
+      preserved.push(id);
+    }
   }
+  state = {
+    schemaVersion: SCHEMA_VERSION,
+    lang: '',
+    sound: true,
+    bilingual: false,
+    deck: shuffledIds(),
+    cursor: 0,
+    bookmarks: preserved
+  };
+  writeStorage();
 }
 
-function shuffledIds(avoidFirstId) {
-  const arr = ENTRIES.map(e => e.id);
+function shuffledIds(avoidFirstId, pool) {
+  const arr = (pool || ENTRIES).map(e => typeof e === 'string' ? e : e.id);
   for (let i = arr.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     [arr[i], arr[j]] = [arr[j], arr[i]];
@@ -20596,6 +20777,22 @@ function padIndex(n, total) {
   return String(n).padStart(width, '0');
 }
 
+function hideToast() {
+  const toast = document.getElementById('toast');
+  if (!toast) return;
+  if (toastTimer) {
+    clearTimeout(toastTimer);
+    toastTimer = null;
+  }
+  if (typeof toast.hidePopover === 'function') {
+    try {
+      if (toast.matches(':popover-open')) toast.hidePopover();
+    } catch {}
+  }
+  toast.hidden = true;
+  undoAction = null;
+}
+
 function showToast(text, onUndo) {
   const toast = document.getElementById('toast');
   const toastText = document.getElementById('toastText');
@@ -20609,9 +20806,14 @@ function showToast(text, onUndo) {
     undoBtn.textContent = messages[currentLang].bookmarkUndo;
   }
   toast.hidden = false;
+  if (typeof toast.showPopover === 'function') {
+    try {
+      if (toast.matches(':popover-open')) toast.hidePopover();
+      toast.showPopover();
+    } catch {}
+  }
   toastTimer = setTimeout(() => {
-    toast.hidden = true;
-    undoAction = null;
+    hideToast();
   }, undoAction ? 3600 : 1900);
 }
 
@@ -20681,9 +20883,23 @@ function closeAudioQuietly() {
 function updateFeedbackLink() {
   const feedback = document.getElementById('feedback');
   if (!feedback) return;
-  const rel = typeof RELEASE === 'string' ? RELEASE : 'v002';
+  const rel = typeof RELEASE === 'string' ? RELEASE : 'v003';
   feedback.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?app=serendipity-log&v=' +
     encodeURIComponent(rel) + '&lang=' + encodeURIComponent(currentLang));
+}
+
+function pushHistory(id) {
+  if (!id || !ENTRY_BY_ID.has(id)) return;
+  if (viewHistory[viewHistory.length - 1] === id) return;
+  viewHistory.push(id);
+  if (viewHistory.length > MAX_HISTORY) viewHistory.shift();
+}
+
+function updatePrevButton() {
+  const prevBtn = document.getElementById('prevBtn');
+  if (!prevBtn) return;
+  prevBtn.disabled = viewHistory.length === 0;
+  prevBtn.setAttribute('aria-label', messages[currentLang].prevCard);
 }
 
 function renderCard(entry, animate) {
@@ -20694,13 +20910,25 @@ function renderCard(entry, animate) {
     const t = messages[currentLang];
     const lk = textKey(currentLang);
     const altKey = lk === 'zh' ? 'en' : 'zh';
-    const deckPos = state.deck[state.cursor] === entry.id ? state.cursor : state.deck.indexOf(entry.id);
+    const isFiltered = Boolean(activeFilterTag && entry.tag === activeFilterTag && filteredDeck.length);
+    const total = isFiltered ? filteredDeck.length : ENTRIES.length;
+    const deckPos = isFiltered
+      ? (filteredDeck[filteredCursor] === entry.id ? filteredCursor : filteredDeck.indexOf(entry.id))
+      : (state.deck[state.cursor] === entry.id ? state.cursor : state.deck.indexOf(entry.id));
     const idxNum = deckPos >= 0 ? deckPos + 1 : 1;
 
-    document.getElementById('cardIndex').textContent = padIndex(idxNum, ENTRIES.length) + ' / ' + padIndex(ENTRIES.length, ENTRIES.length);
+    document.getElementById('cardIndex').textContent = padIndex(idxNum, total) + ' / ' + padIndex(total, total);
     document.getElementById('cardYear').textContent = entry.year;
-    document.getElementById('entryYearLabel').textContent = entry.year;
-    document.getElementById('cardTag').textContent = t['tag_' + entry.tag] || '';
+
+    const tagLabel = t['tag_' + entry.tag] || '';
+    const tagBtn = document.getElementById('cardTag');
+    const tagText = document.getElementById('cardTagText');
+    if (tagText) tagText.textContent = tagLabel;
+    if (tagBtn) {
+      tagBtn.setAttribute('aria-pressed', String(activeFilterTag === entry.tag));
+      tagBtn.setAttribute('aria-label', t.filterTagAria + ': ' + tagLabel);
+    }
+
     document.getElementById('entryTitle').textContent = entry.title[lk];
     document.getElementById('entryStory').textContent = entry.story[lk];
 
@@ -20725,6 +20953,7 @@ function renderCard(entry, animate) {
       bmBtn.setAttribute('aria-pressed', String(isSaved));
       bmBtn.setAttribute('aria-label', isSaved ? t.bookmarkRemove : t.bookmarkAdd);
     }
+    updatePrevButton();
   };
 
   const reduceMotion = typeof matchMedia === 'function' &&
@@ -20768,10 +20997,13 @@ function renderBookmarks() {
     sub.textContent = entry.year + ' · ' + entry.source[lk];
     jump.append(title, sub);
     jump.addEventListener('click', () => {
-      const idx = state.deck.indexOf(id);
-      if (idx >= 0) {
-        state.cursor = idx;
-        writeStorage();
+      if (activeEntryId && activeEntryId !== id) {
+        pushHistory(activeEntryId);
+      }
+      if (activeFilterTag && entry.tag !== activeFilterTag) {
+        activeFilterTag = '';
+        filteredDeck = [];
+        filteredCursor = 0;
       }
       renderCard(entry, true);
       updateHash(id);
@@ -20880,18 +21112,81 @@ function updateHash(id) {
 function drawNext() {
   if (!ENTRIES.length) return;
   const lastId = activeEntryId || state.deck[state.cursor];
+
+  if (activeFilterTag && filteredDeck.length) {
+    let nextIdx = filteredCursor + 1;
+    if (nextIdx >= filteredDeck.length) {
+      filteredDeck = shuffledIds(lastId, filteredDeck);
+      nextIdx = 0;
+      showToast(messages[currentLang].cycleDone);
+    }
+    filteredCursor = nextIdx;
+    const nextEntry = ENTRY_BY_ID.get(filteredDeck[filteredCursor]) || ENTRIES[0];
+    if (lastId && lastId !== nextEntry.id) pushHistory(lastId);
+    playCardSound();
+    renderCard(nextEntry, true);
+    updateHash(nextEntry.id);
+    return;
+  }
+
   let nextCursor = state.cursor + 1;
   if (nextCursor >= state.deck.length) {
     state.deck = shuffledIds(lastId);
     nextCursor = 0;
     showToast(messages[currentLang].cycleDone);
   }
+  if (state.deck.length > 1 && state.deck[nextCursor] === lastId) {
+    nextCursor = (nextCursor + 1) % state.deck.length;
+  }
   state.cursor = nextCursor;
   const nextEntry = ENTRY_BY_ID.get(state.deck[state.cursor]) || ENTRIES[0];
+  if (lastId && lastId !== nextEntry.id) pushHistory(lastId);
   writeStorage();
   playCardSound();
   renderCard(nextEntry, true);
   updateHash(nextEntry.id);
+}
+
+function goPrevious() {
+  if (!viewHistory.length) return;
+  const prevId = viewHistory.pop();
+  const prevEntry = ENTRY_BY_ID.get(prevId);
+  updatePrevButton();
+  if (!prevEntry) return;
+  if (activeFilterTag && prevEntry.tag !== activeFilterTag) {
+    activeFilterTag = '';
+    filteredDeck = [];
+    filteredCursor = 0;
+  }
+  playCardSound();
+  renderCard(prevEntry, true);
+  updateHash(prevEntry.id);
+}
+
+function toggleTagFilter() {
+  const entry = ENTRY_BY_ID.get(activeEntryId);
+  if (!entry) return;
+  const t = messages[currentLang];
+  if (activeFilterTag === entry.tag) {
+    activeFilterTag = '';
+    filteredDeck = [];
+    filteredCursor = 0;
+    renderCard(entry, false);
+    showToast(t.filterOff);
+    return;
+  }
+  activeFilterTag = entry.tag;
+  const pool = state.deck.filter(id => ENTRY_BY_ID.get(id)?.tag === activeFilterTag);
+  const currentPos = pool.indexOf(entry.id);
+  if (currentPos > 0) {
+    filteredDeck = [entry.id, ...pool.slice(0, currentPos), ...pool.slice(currentPos + 1)];
+  } else {
+    filteredDeck = pool;
+  }
+  filteredCursor = 0;
+  renderCard(entry, false);
+  const tagName = t['tag_' + activeFilterTag] || activeFilterTag;
+  showToast(t.filterOn.replace('{tag}', tagName).replace('{count}', String(filteredDeck.length)));
 }
 
 function toggleBookmark() {
@@ -20962,6 +21257,7 @@ async function shareCurrentCard() {
   const url = buildShareURL(entry);
   const lk = textKey(currentLang);
   const text = '[' + entry.year + '] ' + entry.title[lk] + ' — ' + entry.story[lk];
+  const bundle = text + '\n' + url;
 
   if (navigator.share) {
     try {
@@ -20973,18 +21269,37 @@ async function shareCurrentCard() {
   }
   if (navigator.clipboard?.writeText) {
     try {
-      await navigator.clipboard.writeText(url);
+      await navigator.clipboard.writeText(bundle);
       showToast(messages[currentLang].copied);
       return;
     } catch {
       // Fall through to execCommand fallback.
     }
   }
-  if (copyFallback(url)) {
+  if (copyFallback(bundle)) {
     showToast(messages[currentLang].copied);
   } else {
     showToast(messages[currentLang].shareFailed);
   }
+}
+
+async function handleOfflineSearch(event) {
+  if (navigator.onLine !== false) return;
+  event.preventDefault();
+  const entry = ENTRY_BY_ID.get(activeEntryId);
+  const query = entry?.query || '';
+  let copied = false;
+  if (query && navigator.clipboard?.writeText) {
+    try {
+      await navigator.clipboard.writeText(query);
+      copied = true;
+    } catch {
+      copied = copyFallback(query);
+    }
+  } else if (query) {
+    copied = copyFallback(query);
+  }
+  showToast(copied ? messages[currentLang].offlineSearch : messages[currentLang].offlineSearchNoCopy);
 }
 
 function readHashEntry() {
@@ -21003,7 +21318,10 @@ function showErrorEscape() {
 }
 
 function bindEvents() {
+  document.getElementById('prevBtn')?.addEventListener('click', goPrevious);
   document.getElementById('nextBtn')?.addEventListener('click', drawNext);
+  document.getElementById('cardTag')?.addEventListener('click', toggleTagFilter);
+  document.getElementById('searchBtn')?.addEventListener('click', handleOfflineSearch);
   document.getElementById('shareBtn')?.addEventListener('click', shareCurrentCard);
   document.getElementById('bookmarkBtn')?.addEventListener('click', toggleBookmark);
 
@@ -21043,26 +21361,25 @@ function bindEvents() {
   document.getElementById('toastUndo')?.addEventListener('click', () => {
     if (typeof undoAction === 'function') {
       const fn = undoAction;
-      undoAction = null;
-      if (toastTimer) clearTimeout(toastTimer);
-      document.getElementById('toast').hidden = true;
+      hideToast();
       fn();
     }
   });
 
   document.getElementById('errorReload')?.addEventListener('click', () => location.assign(location.href));
   document.getElementById('errorReset')?.addEventListener('click', () => {
-    clearStorage();
+    resetSettingsKeepBookmarks();
     location.assign(location.href);
   });
 
   window.addEventListener('hashchange', () => {
     const target = readHashEntry();
     if (target && target.id !== activeEntryId) {
-      const idx = state.deck.indexOf(target.id);
-      if (idx >= 0) {
-        state.cursor = idx;
-        writeStorage();
+      if (activeEntryId) pushHistory(activeEntryId);
+      if (activeFilterTag && target.tag !== activeFilterTag) {
+        activeFilterTag = '';
+        filteredDeck = [];
+        filteredCursor = 0;
       }
       renderCard(target, true);
     }
@@ -21094,6 +21411,13 @@ function bindEvents() {
       if (tag === 'BUTTON' || tag === 'A') return;
       event.preventDefault();
       drawNext();
+    } else if (event.key === 'ArrowLeft') {
+      if (tag === 'BUTTON' || tag === 'A') return;
+      event.preventDefault();
+      goPrevious();
+    } else if (event.key === 'p' || event.key === 'P') {
+      event.preventDefault();
+      goPrevious();
     } else if (event.key === 'n' || event.key === 'N') {
       event.preventDefault();
       drawNext();
@@ -21118,8 +21442,6 @@ function init() {
   const hashed = readHashEntry();
   if (hashed) {
     activeEntryId = hashed.id;
-    const idx = state.deck.indexOf(hashed.id);
-    if (idx >= 0) state.cursor = idx;
   } else {
     activeEntryId = state.deck[state.cursor] || ENTRIES[0]?.id || '';
   }

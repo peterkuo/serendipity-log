@@ -2,7 +2,7 @@
 
 ## 目標與使用情境
 - 專案名稱：`serendipity-log`（繁中「岔路誌」／英文「Serendipity Log」）
-- 版本與階段：`v002 · Beta`（語料擴充至 1,000 則真實可考條目並發布）
+- 版本與階段：`v003 · Beta`（依 `docs/REVIEW.md` 完成 Top 3 體驗升級與關鍵狀態 Bug 修繕）
 - 使用情境：全裝置靜態 Web App（偏手機單手拇指友善、桌機優雅居中）。開啟 1 秒內即讀一則真實可考的科學意外／宇宙理性微光／歷史偶然轉折，支援全輪不重複洗牌、本機書籤、精準 Google 史料深挖與 `#id` 深連結分享。
 
 ## 使用者已確認的偏好、專案例外及原因
@@ -54,6 +54,15 @@ node ..\webapp-kit\tools\stability-smoke.mjs serendipity-log
 - GoatCounter：已配置於 `site.js`，僅於正式網址 `https://peterkuo.github.io/serendipity-log/` 非 iframe 線上狀態送出一次無參數瀏覽計數。
 
 ## 已測項目與結果、實機待測項目
+- `v003 · Beta` 驗證（2026-12-26，依 `docs/REVIEW.md` 批次修繕）：
+  - 修繕摘要：
+    1. **瀏覽歷史退回與狀態隔離**：新增最多 30 筆瀏覽歷史堆疊、`#prevBtn`（緊貼底部「抽下一則」左側，44px+ 熱區）與 `ArrowLeft` / `P` 快捷鍵；點擊書籤與 `#id` 深連結不再覆寫 `state.cursor` 洗牌游標；`#errorReset` 改為保留 `state.bookmarks` 僅重設設定與牌堆。
+    2. **桌面分享引言包與離線深挖保護**：無 `navigator.share` 時剪貼簿複製 `[year] title — story\nurl` 完整引言與連結；離線時攔截 `#searchBtn` 改複製檢索關鍵字並以 Toast 友善提示。
+    3. **卡面瘦身、原地領域篩選、頂列減法與 Top Layer Toast**：移除卡身重複年份 `#entryYearLabel`；手機直向恢復顯示 `#cardTag` 並升級為 44px 熱區原地 125 則領域篩選器；將低頻 `<select id="language">` 從 `.topbar` 收進 `#helpDialog` 偏好設定區使手機頂列回歸單行；`#toast` 改採 `popover="manual"` Top Layer 顯示不被 `<dialog>` 遮擋；同步補齊 18 語系文案並重建 `offline.html`。
+  - `node --test tools/verify.mjs`：15/15 PASS
+  - `stability-lint.mjs serendipity-log`：0 error(s), 0 warn(s) PASS
+  - `stability-smoke.mjs serendipity-log`：5/5 gates PASS
+  - 行為驗證腳本：7/7 PASS（深連結不劫持游標、上一則退回、桌面分享引言包、離線搜尋攔截複製、領域篩選 125/1000 切換、`#errorReset` 保留書籤）。
 - `v002 · Beta` 驗證（2026-12-25）：
   - 全庫語料結構與跨分類查重：`1,000` 則（8 分類各 125 則），前 120 則原 ID 順序 100% 保留，`id`／`title.zh`／`title.en`／`story.zh`／`story.en`／`query` 零重複，跨分類高重疊查詢配對 `0` 對；`offline.html` 約 `1.23 MB`（`file://` 實開 `0` 錯誤）。
   - `node --test tools/verify.mjs`：15/15 PASS（已強化檢查 `title.zh`、`story.zh/en`、`query` 零重複與 `>= 1000` 筆數下限）
